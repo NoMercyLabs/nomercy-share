@@ -14,6 +14,7 @@ using NoMercy.Share.Core.NativeHost;
 using NoMercy.Share.Core.Recent;
 using NoMercy.Share.Core.Settings;
 using NoMercy.Share.Core.Sharing;
+using NoMercy.Share.Core.Updates;
 using NoMercy.Share.Platform.Windows;
 using NoMercy.Share.Storage.Discord;
 using NoMercy.Share.Storage.S3;
@@ -42,6 +43,12 @@ public sealed class App : Application
         _onCalled = onCalled;
     }
 
+    /// <summary>True when the app quit to start again; the entry point starts it once the single-copy lock is free.</summary>
+    public static bool RestartWanted { get; private set; }
+
+    /// <summary>The updater whose downloaded version the user asked to install now, or null.</summary>
+    public static IAppUpdater? UpdateToInstall { get; private set; }
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -60,6 +67,12 @@ public sealed class App : Application
             // The bar is not the main window: hiding it keeps the app on, and only Quit ends it.
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             services.GetRequiredService<BarViewModel>().SettingsRequested += (_, _) => ShowSettings(services);
+            services.GetRequiredService<BarViewModel>().RestartRequested += (_, _) =>
+            {
+                RestartWanted = true;
+                Dispatcher.UIThread.Post(Quit);
+            };
+            StartUpdates(services.GetRequiredService<BarViewModel>(), settings.Updates);
             services.GetRequiredService<HotkeyBinder>().Start();
             services.GetRequiredService<BarViewModel>().CheckFolderAccess();
             RegisterNativeHost(settings.NativeHost);
@@ -80,6 +93,22 @@ public sealed class App : Application
     {
         _window?.Quit();
         _desktop?.Shutdown();
+    }
+
+    /// <summary>Looks for a newer version now and then every few hours. A copy built from source never does.</summary>
+    private void StartUpdates(BarViewModel bar, UpdateSettings settings)
+    {
+        VelopackUpdater updater = new(settings);
+        UpdateFlow flow = new(updater, settings);
+        flow.Ready += (_, version) => Dispatcher.UIThread.Post(() => bar.OfferUpdate(version, () =>
+        {
+            UpdateToInstall = updater;
+            Dispatcher.UIThread.Post(Quit);
+        }));
+        DispatcherTimer timer = new() { Interval = TimeSpan.FromHours(Math.Max(1, settings.CheckHours)) };
+        timer.Tick += (_, _) => _ = flow.CheckAsync();
+        timer.Start();
+        _ = flow.CheckAsync();
     }
 
     /// <summary>Adds or removes the sign-in start. A failure here never stops the bar.</summary>

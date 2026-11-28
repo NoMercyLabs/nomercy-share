@@ -5,11 +5,23 @@
     <AssemblyName>nomercy-share</AssemblyName>
     <RootNamespace>NoMercy.Share.App</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- What Windows shows in the file's properties, the task manager and the permission prompts. -->
+    <ApplicationIcon>Assets/brand/nomercy-share.ico</ApplicationIcon>
+    <AssemblyTitle>NoMercy Share</AssemblyTitle>
+    <Product>NoMercy Share</Product>
+    <Company>NoMercy Labs</Company>
+    <Authors>NoMercy Labs</Authors>
+    <Description>NoMercy Share: screenshots, screen recordings and web page captures, shared as links.</Description>
+    <Copyright>Copyright (c) 2026 NoMercy Labs. MIT License.</Copyright>
   </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/brand/nomercy-share.ico" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Velopack" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <!-- Pins the patched D-Bus protocol under Avalonia.Desktop (see Directory.Packages.props). -->
     <PackageReference Include="Tmds.DBus.Protocol" />

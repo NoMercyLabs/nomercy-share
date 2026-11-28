@@ -1,6 +1,6 @@
 name: release
 
-# A pushed version tag (v1.2.3) builds the one-file Windows app and attaches it to a GitHub release.
+# A pushed version tag (v1.2.3) builds the Windows installer and the update feed and puts them in a GitHub release.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -19,18 +19,28 @@ jobs:
           global-json-file: global.json
       - run: dotnet build NoMercy.Share.sln -c Release
       - run: dotnet test NoMercy.Share.sln -c Release --no-build
-      - name: Publish one self-contained exe
+      - name: Publish the app with .NET included
         shell: bash
         run: |
           dotnet publish src/NoMercy.Share.App -c Release -r win-x64 --self-contained \
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
-            -p:EnableCompressionInSingleFile=true -p:DebugType=none \
-            -p:Version="${GITHUB_REF_NAME#v}" -o publish
-          mkdir release
-          cp publish/nomercy-share.exe release/
-          cd release && sha256sum nomercy-share.exe > nomercy-share.exe.sha256
+            -p:DebugType=none -p:Version="${GITHUB_REF_NAME#v}" -o publish
+          dotnet tool restore
+      # The earlier release lets Velopack build a small delta update; the first release has none.
+      - name: Fetch the earlier release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: dotnet vpk download github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --token "$GH_TOKEN" -o releases || echo "no earlier packed release"
+      - name: Pack the installer
+        shell: bash
+        run: |
+          dotnet vpk pack --packId NoMercyShare --packTitle "NoMercy Share" --packAuthors "NoMercy Labs" \
+            --packVersion "${GITHUB_REF_NAME#v}" --packDir publish --mainExe nomercy-share.exe \
+            --icon src/NoMercy.Share.App/Assets/brand/nomercy-share.ico \
+            --splashImage src/NoMercy.Share.App/Assets/brand/installer-splash.png --splashProgressColor "#0ED3B0" \
+            -o releases
       - name: Create the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --title "NoMercy Share ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+        run: dotnet vpk upload github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --token "$GH_TOKEN" -o releases --tag "$GITHUB_REF_NAME" --releaseName "NoMercy Share ${GITHUB_REF_NAME#v}" --publish

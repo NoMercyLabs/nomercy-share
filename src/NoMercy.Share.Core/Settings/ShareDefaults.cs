@@ -176,6 +176,12 @@ public static class ShareDefaults
 
     public const bool StartAtSignIn = true;
 
+    public const bool UpdatesEnabled = true;
+
+    public const int UpdateCheckHours = 6;
+
+    public const string UpdateSource = "https://github.com/NoMercyLabs/nomercy-share";
+
     /// <summary>What the bar hotkey starts before the user has started anything: a screenshot of an area.</summary>
     public const Bar.LastActionTask LastActionTask = Bar.LastActionTask.Screenshot;
 

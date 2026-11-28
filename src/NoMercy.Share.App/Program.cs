@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using Avalonia;
 using NoMercy.Share.Core;
 using NoMercy.Share.Core.NativeHost;
 using NoMercy.Share.Core.Settings;
 using NoMercy.Share.Platform.Windows;
+using Velopack;
 
 namespace NoMercy.Share.App;
 
@@ -18,22 +20,40 @@ public static class Program
             return 2;
         }
 
+        // First after the platform check: it handles the installer's own starts, and installs a downloaded update before the app opens.
+        VelopackApp.Build()
+            .OnBeforeUninstallFastCallback(_ => Uninstall.RemoveWindowsEntries())
+            .Run();
+
         if (NativeHostArguments.Origin(args) is { } origin)
         {
             return NativeHostMain.Run(origin);
         }
 
         // One copy per user: a second start shows the running copy's bar and ends.
-        using SingleInstance instance = new(ShareDefaults.SingleInstanceName);
-        if (!instance.IsFirst)
+        using (SingleInstance instance = new(ShareDefaults.SingleInstanceName))
         {
-            instance.CallFirst();
-            return 0;
+            if (!instance.IsFirst)
+            {
+                instance.CallFirst();
+                return 0;
+            }
+
+            bool hidden = args.Contains(ShareDefaults.BackgroundArgument, StringComparer.OrdinalIgnoreCase);
+            Action<Action> listen = instance.Listen;
+            AppBuilder.Configure(() => new App(hidden, listen)).UsePlatformDetect().StartWithClassicDesktopLifetime(args);
         }
 
-        bool hidden = args.Contains(ShareDefaults.BackgroundArgument, StringComparer.OrdinalIgnoreCase);
-        Action<Action> listen = instance.Listen;
-        AppBuilder.Configure(() => new App(hidden, listen)).UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+        // The single-copy lock is free again, so the next copy can be the first one.
+        if (App.UpdateToInstall is { } updater)
+        {
+            updater.InstallAfterExit();
+        }
+        else if (App.RestartWanted && Environment.ProcessPath is { } exe)
+        {
+            using Process? started = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
+        }
+
         return 0;
     }
 

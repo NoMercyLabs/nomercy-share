@@ -4,6 +4,16 @@ Everything in the Settings window is stored in `settings.json`, and a few option
 
 The bar remembers its position in the same file.
 
+## Updates
+
+Only an installed copy updates itself. A copy built from source never does.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `Updates.Enabled` | `true` | Looks for a newer version at each start and then every few hours. |
+| `Updates.CheckHours` | 6 | The hours between two looks. |
+| `Updates.Source` | `https://github.com/NoMercyLabs/nomercy-share` | Where releases come from: a GitHub repository address, or a folder or web address that holds packed releases. The app installs what it finds there, so only point it at a place you trust. |
+
 ## Capture
 
 The bar hides itself while the picture is taken and comes back after. All pictures are in physical pixels.

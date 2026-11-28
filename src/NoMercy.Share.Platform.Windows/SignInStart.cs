@@ -14,6 +14,19 @@ public sealed class SignInStart(string exePath, string softwareKey = "Software")
 
     private string Command => $"\"{exePath}\" {ShareDefaults.BackgroundArgument}";
 
+    /// <summary>Removes the entry only when it starts this copy; another copy's entry stays. True when it was removed.</summary>
+    public bool RemoveOwn()
+    {
+        using RegistryKey key = Registry.CurrentUser.CreateSubKey($@"{softwareKey}\{RunKey}");
+        if (!string.Equals(key.GetValue(ValueName) as string, Command, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        key.DeleteValue(ValueName);
+        return true;
+    }
+
     /// <summary>Adds or removes the entry. True when something was written.</summary>
     public bool Apply(bool on)
     {

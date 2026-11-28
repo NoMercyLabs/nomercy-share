@@ -46,6 +46,18 @@ public sealed class SignInStartTests : IDisposable
     }
 
     [Fact]
+    public void AnUninstallLeavesAnotherCopysEntryAndRemovesItsOwn()
+    {
+        new SignInStart(Exe, _softwareKey).Apply(true);
+        string? before = RunValue();
+
+        Assert.False(new SignInStart(@"C:\Other\nomercy-share.exe", _softwareKey).RemoveOwn());
+        Assert.Equal(before, RunValue());
+        Assert.True(new SignInStart(Exe, _softwareKey).RemoveOwn());
+        Assert.Null(RunValue());
+    }
+
+    [Fact]
     public void OffRemovesTheEntry()
     {
         new SignInStart(Exe, _softwareKey).Apply(true);

@@ -2,6 +2,7 @@
         xmlns:local="using:NoMercy.Share.App" xmlns:icons="using:NoMercy.Share.App.Icons"
         xmlns:bar="using:NoMercy.Share.Core.Bar" xmlns:capture="using:NoMercy.Share.Core.Capture"
         x:Class="NoMercy.Share.App.BarWindow" x:DataType="bar:BarViewModel"
+        Icon="avares://nomercy-share/Assets/brand/nomercy-share.ico"
         Title="{local:Loc app.name}" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" CanResize="False" SizeToContent="WidthAndHeight" WindowStartupLocation="Manual">
   <StackPanel Margin="{DynamicResource Nm-Space-6-Thickness}">

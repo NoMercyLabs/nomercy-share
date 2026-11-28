@@ -360,9 +360,54 @@ public sealed class BarViewModel : ObservableObject
             Trace.TraceError("Asking for folder access failed: {0}", error);
         }
 
-        Notice = granted && _files.CanWriteCapturesFolder()
-            ? Strings.Get("ask.allowed", _files.CapturesFolder)
-            : Strings.Get("ask.declined", _files.FallbackFolder);
+        if (!granted)
+        {
+            Notice = Strings.Get("ask.declined", _files.FallbackFolder);
+        }
+        else if (_files.CanWriteCapturesFolder())
+        {
+            Notice = Strings.Get("ask.allowed", _files.CapturesFolder);
+        }
+        else
+        {
+            FinishByRestart();
+        }
+    }
+
+    /// <summary>Windows gives a newly allowed program its access only when it starts again. A waiting capture or a recording would be lost, so then the user says when.</summary>
+    private void FinishByRestart()
+    {
+        if (Choice is null && !IsRecording && !IsProcessing)
+        {
+            Notice = Strings.Get("ask.restarting");
+            RequestRestart();
+            return;
+        }
+
+        Ask = new BarAsk(Strings.Get("ask.restart"), Strings.Get("ask.restart.now"), () =>
+        {
+            Ask = null;
+            RequestRestart();
+            return Task.CompletedTask;
+        }, () => Ask = null, Strings.Get("ask.notnow"));
+    }
+
+    private void RequestRestart() => RestartRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Offers to install a downloaded version now. Without an answer it installs at the next start, so a busy question or a recording just skips the offer.</summary>
+    public void OfferUpdate(string version, Action installNow)
+    {
+        if (_ask is not null || IsRecording || IsProcessing)
+        {
+            return;
+        }
+
+        Ask = new BarAsk(Strings.Get("ask.update", version), Strings.Get("ask.restart.now"), () =>
+        {
+            Ask = null;
+            installNow();
+            return Task.CompletedTask;
+        }, () => Ask = null, Strings.Get("ask.notnow"));
     }
 
     /// <summary>Runs the <see cref="BarAction"/> given as the command parameter.</summary>
@@ -420,6 +465,9 @@ public sealed class BarViewModel : ObservableObject
 
     /// <summary>Raised when the settings button is pressed; the window opens the settings window. With no listener the button says "later".</summary>
     public event EventHandler? SettingsRequested;
+
+    /// <summary>The app must start again; the window layer does it.</summary>
+    public event EventHandler? RestartRequested;
 
     public void ClearNotice() => Notice = null;
 

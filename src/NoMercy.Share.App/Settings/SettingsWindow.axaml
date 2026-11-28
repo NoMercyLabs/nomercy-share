@@ -2,6 +2,7 @@
         xmlns:local="using:NoMercy.Share.App" xmlns:icons="using:NoMercy.Share.App.Icons"
         xmlns:settings="using:NoMercy.Share.Core.Settings"
         x:Class="NoMercy.Share.App.SettingsWindow" x:DataType="settings:SettingsViewModel" Classes="settings"
+        Icon="avares://nomercy-share/Assets/brand/nomercy-share.ico"
         Title="{local:Loc settings.title}" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
         CanResize="False" Width="768" Height="720" WindowStartupLocation="CenterScreen">
   <!-- The bar's own surface, ring and shadow; the margin holds the shadow, as on the bar. No OS frame: the brand row drags, the cross and Escape cancel. -->

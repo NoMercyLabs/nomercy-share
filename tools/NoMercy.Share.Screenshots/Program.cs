@@ -29,6 +29,12 @@ public static class Program
         string folder = args.Length > 0 ? args[0] : "share-shots";
         Directory.CreateDirectory(folder);
         AppBuilder.Configure<NoMercy.Share.App.App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        if (args is [_, "--brand"])
+        {
+            Brand.Write(folder);
+            return 0;
+        }
+
         string settings = Path.Combine(Path.GetTempPath(), $"share-shots-{Guid.NewGuid():N}", "settings.json");
         BarPositionStore store = new(new SettingsFile(settings));
 

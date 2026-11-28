@@ -80,6 +80,42 @@ public sealed class BarViewModelFolderAccessTests : IDisposable
         Assert.Equal(Strings.Get("ask.allowed", BlockedFolder), bar.Notice);
     }
 
+    // Windows gives a newly allowed program its access only after that program starts again.
+    [Fact]
+    public async Task AllowWhileWindowsStillBlocksThisRunAsksForARestartAndDoesNotSayNotAllowed()
+    {
+        _access.ProtectionOn = true;
+        BarViewModel bar = Bar(Files(BlockedFolder));
+        int restarts = 0;
+        bar.RestartRequested += (_, _) => restarts++;
+        bar.CheckFolderAccess();
+
+        await bar.AllowAccessAsync();
+
+        Assert.Equal(1, restarts);
+        Assert.Equal("Allowed. Restarting NoMercy Share…", bar.Notice);
+    }
+
+    [Fact]
+    public async Task ARestartWaitsForTheUserWhileACaptureStillWaitsForItsChoice()
+    {
+        _access.ProtectionOn = true;
+        CaptureFiles files = Files(BlockedFolder);
+        BarViewModel bar = Bar(files);
+        _screen.OnCapture = () => files.NewPath();
+        await bar.RunAsync(BarAction.Window);
+        int restarts = 0;
+        bar.RestartRequested += (_, _) => restarts++;
+
+        await bar.AllowAccessAsync();
+
+        Assert.NotNull(bar.Choice);
+        Assert.Equal(0, restarts);
+        Assert.Equal("Allowed. NoMercy Share must restart before it can save there.", bar.Ask?.Text);
+        bar.AskYesCommand.Execute(null);
+        Assert.Equal(1, restarts);
+    }
+
     [Fact]
     public async Task AllowThatIsDeclinedSaysTheCapturesStayInTheFallbackFolder()
     {

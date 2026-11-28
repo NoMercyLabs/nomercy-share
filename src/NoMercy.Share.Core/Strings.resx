@@ -128,6 +128,10 @@
   <data name="notice.hotkey.taken.many" xml:space="preserve"><value>Hotkeys {0} are in use by another app</value></data>
   <data name="notice.hotkey.invalid" xml:space="preserve"><value>Hotkey "{0}" cannot be used: {1}</value></data>
   <data name="ask.folder" xml:space="preserve"><value>Windows blocks NoMercy Share from saving in {0}. Allow the app?</value></data>
+  <data name="ask.update" xml:space="preserve"><value>NoMercy Share {0} is ready. It installs at the next start.</value></data>
+  <data name="ask.restarting" xml:space="preserve"><value>Allowed. Restarting NoMercy Share…</value></data>
+  <data name="ask.restart" xml:space="preserve"><value>Allowed. NoMercy Share must restart before it can save there.</value></data>
+  <data name="ask.restart.now" xml:space="preserve"><value>Restart</value></data>
   <data name="ask.allow" xml:space="preserve"><value>Allow</value></data>
   <data name="ask.notnow" xml:space="preserve"><value>Not now</value></data>
   <data name="ask.delete" xml:space="preserve"><value>Delete</value></data>

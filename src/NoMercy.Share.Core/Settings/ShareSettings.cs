@@ -28,6 +28,18 @@ public sealed record BarSettings
     public bool ShowInCaptures { get; init; } = ShareDefaults.ShowBarInCaptures;
 }
 
+/// <summary>How an installed copy keeps itself up to date.</summary>
+public sealed record UpdateSettings
+{
+    public bool Enabled { get; init; } = ShareDefaults.UpdatesEnabled;
+
+    /// <summary>The hours between two looks for a newer version; it also looks at each start.</summary>
+    public int CheckHours { get; init; } = ShareDefaults.UpdateCheckHours;
+
+    /// <summary>Where releases come from: a GitHub repository address, or a folder or web address that holds packed releases.</summary>
+    public string Source { get; init; } = ShareDefaults.UpdateSource;
+}
+
 /// <summary>Everything the user can set, as one file.</summary>
 public sealed record ShareSettings
 {
@@ -40,6 +52,8 @@ public sealed record ShareSettings
     public DiscordSettings Discord { get; init; } = new();
 
     public BarSettings Bar { get; init; } = new();
+
+    public UpdateSettings Updates { get; init; } = new();
 
     public CaptureSettings Capture { get; init; } = new();
 

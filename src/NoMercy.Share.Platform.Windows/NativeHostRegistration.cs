@@ -29,6 +29,17 @@ public sealed class NativeHostRegistration(string dataFolder, string exePath, Na
         return wrote;
     }
 
+    /// <summary>Takes the browsers' pointers and the manifest away again.</summary>
+    public void Unregister()
+    {
+        foreach (string browser in BrowserKeys)
+        {
+            Registry.CurrentUser.DeleteSubKey($@"{softwareKey}\{browser}\NativeMessagingHosts\{ShareDefaults.NativeHostName}", throwOnMissingSubKey: false);
+        }
+
+        File.Delete(ManifestPath);
+    }
+
     private bool WriteManifest()
     {
         string content = JsonSerializer.Serialize(new HostManifest(ShareDefaults.NativeHostName, "NoMercy Share", exePath, "stdio", settings.AllowedOrigins), Json);

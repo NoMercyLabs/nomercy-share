@@ -224,7 +224,7 @@ Without the share page host, a link goes to wherever your storage's public addre
 
 Windows can stop an app it does not know from saving in your Pictures folder. This feature is called Controlled folder access. NoMercy Share then asks under the bar whether to allow itself.
 
-- **Allow**: Windows asks for administrator permission. Once you agree, captures are saved in your Pictures folder again.
+- **Allow**: Windows asks for administrator permission. Windows gives an app its new access only when the app starts again, so NoMercy Share then restarts itself. If a capture is still waiting for your choice, it asks you first. After the restart, captures are saved in your Pictures folder again.
 - **Not now**: the question stays away until you restart the app.
 
 Until you allow it, captures are saved in a `Captures` folder inside `NoMercy Share` in your local app data, so nothing is lost.
