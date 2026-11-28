@@ -23,6 +23,7 @@
   <data name="row.switch.tip" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="bar.record" xml:space="preserve"><value>Record the screen</value></data>
   <data name="bar.record.stop" xml:space="preserve"><value>Stop recording</value></data>
+  <data name="bar.record.processing" xml:space="preserve"><value>Processing video…</value></data>
   <data name="bar.webpage" xml:space="preserve"><value>Capture a web page</value></data>
   <data name="bar.recent" xml:space="preserve"><value>Recent links</value></data>
   <data name="bar.settings" xml:space="preserve"><value>Settings</value></data>

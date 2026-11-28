@@ -30,6 +30,40 @@ public sealed class BarViewModelRecordingTests
         Assert.Equal("Record the screen", bar.RecordLabel);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AfterStopTheBarSaysItProcessesTheVideoUntilTheSqueezeEnds(bool fails)
+    {
+        BarViewModel bar = Bar();
+        await bar.OpenAndStartAsync();
+        _recorder.StopWaits = new TaskCompletionSource();
+        _recorder.StopThrows = fails ? new RecordingException("broken") : null;
+        List<bool> told = [];
+        bar.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(BarViewModel.IsProcessing))
+            {
+                told.Add(bar.IsProcessing);
+            }
+        };
+
+        Task stop = bar.RunAsync(BarAction.Record);
+
+        Assert.Equal((true, false), (bar.IsProcessing, bar.IsRecording));
+        Assert.Equal("Processing video…", bar.RecordLabel);
+        Assert.False(bar.Row.ShowsRecordControls);
+        Assert.True(bar.HasActiveCapture);
+
+        _recorder.StopWaits.SetResult();
+        await stop;
+
+        Assert.False(bar.IsProcessing);
+        Assert.Equal("Record the screen", bar.RecordLabel);
+        Assert.False(told[^1]);
+        Assert.Contains(true, told);
+    }
+
     [Fact]
     public async Task TheElapsedTimeCountsUpInMinutesAndSecondsFromTheMomentRecordingStarted()
     {

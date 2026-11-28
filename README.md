@@ -82,7 +82,7 @@ While you record, a colored border shows around what is being recorded. You see 
 
 ![The bar while recording: the record button is highlighted with a red dot, the timer reads 01:23, and the targets, sound switches and Start are gone.](docs/images/bar-recording.png)
 
-Click the record button (or press its hotkey) again to stop at once. The recording is squeezed into an MP4 that fits the size limit, 50 MB unless you change it, and shared like any other capture. A long recording is compressed harder to fit, so keep clips short if quality matters.
+Click the record button (or press its hotkey) again to stop at once. Until the video is ready, the record button says **Processing video…** with a moving bar under the words. A bar that was hidden comes back to show it. The recording is squeezed into an MP4 that fits the size limit, 50 MB unless you change it, and shared like any other capture. A long recording is compressed harder to fit, so keep clips short if quality matters.
 
 Sound is off until you turn it on. **Desktop audio** is what your speakers play and **Microphone** is your voice. They are the same switches as **Record system sound** and **Record microphone** in [Settings](#settings), under General, and your choice is saved. If a microphone or sound output is missing, the recording still starts and the bar tells you what it left out.
 

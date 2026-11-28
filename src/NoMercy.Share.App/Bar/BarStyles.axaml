@@ -21,8 +21,16 @@
   <Style Selector="Button.bar:pointerover icons|MoooomIcon, Button.bar:focus-visible icons|MoooomIcon">
     <Setter Property="Stroke" Value="{DynamicResource Nm-Text-Primary-Brush}" />
   </Style>
-  <!-- While recording the button grows to fit the red dot and the mm:ss timer; its shape stays the bar's pill. -->
-  <Style Selector="Button.bar.recording">
+  <!-- While the video is processed a thin bar moves under the words. -->
+  <Style Selector="ProgressBar.processing">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="2" />
+    <Setter Property="Height" Value="2" />
+    <Setter Property="Foreground" Value="{DynamicResource Nm-Accent-Brush}" />
+    <Setter Property="Background" Value="{DynamicResource Share-Hover-Brush}" />
+  </Style>
+  <!-- While recording or processing the button grows to fit its dot and timer, or its words; its shape stays the bar's pill. -->
+  <Style Selector="Button.bar.recording, Button.bar.processing">
     <Setter Property="Width" Value="NaN" />
     <Setter Property="Padding" Value="{DynamicResource Nm-Space-2-Thickness}" />
   </Style>
@@ -32,7 +40,7 @@
     <Setter Property="Fill" Value="{DynamicResource Nm-Red-10-Brush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
-  <Style Selector="TextBlock.recording-time">
+  <Style Selector="TextBlock.recording-time, TextBlock.processing-text">
     <Setter Property="Foreground" Value="{DynamicResource Nm-Text-Primary-Brush}" />
     <Setter Property="FontSize" Value="{DynamicResource Nm-Font-Size-Sm}" />
     <Setter Property="FontFeatures" Value="tnum" />

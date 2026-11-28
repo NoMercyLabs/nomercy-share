@@ -23,13 +23,18 @@
                 AutomationProperties.HelpText="{Binding Row.ScreenshotState}">
           <icons:MoooomIcon Kind="camera" />
         </Button>
-        <Button x:Name="RecordButton" Classes="bar" Classes.active="{Binding Row.IsRecordHighlighted}" Classes.recording="{Binding IsRecording}" Command="{Binding ActionCommand}"
+        <Button x:Name="RecordButton" Classes="bar" Classes.active="{Binding Row.IsRecordHighlighted}" Classes.recording="{Binding IsRecording}" Classes.processing="{Binding IsProcessing}" Command="{Binding ActionCommand}"
                 CommandParameter="{x:Static bar:BarAction.Record}" ToolTip.Tip="{Binding RecordLabel}" AutomationProperties.Name="{Binding RecordLabel}"
                 AutomationProperties.HelpText="{Binding Row.RecordState}">
           <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Nm-Space-2}" VerticalAlignment="Center">
             <icons:MoooomIcon Kind="webcam" />
             <Ellipse Classes="recording-dot" IsVisible="{Binding IsRecording}" />
             <TextBlock Classes="recording-time" IsVisible="{Binding IsRecording}" Text="{Binding ElapsedText}" />
+            <!-- Words and a moving bar: a still dot after Stop reads as a hang. -->
+            <StackPanel IsVisible="{Binding IsProcessing}" Spacing="{DynamicResource Nm-Space-1}" VerticalAlignment="Center">
+              <TextBlock Classes="processing-text" Text="{local:Loc bar.record.processing}" />
+              <ProgressBar Classes="processing" IsIndeterminate="{Binding IsProcessing}" />
+            </StackPanel>
           </StackPanel>
         </Button>
         <Button x:Name="WebButton" Classes="bar" Classes.active="{Binding Row.IsWebMode}" Command="{Binding ActionCommand}"

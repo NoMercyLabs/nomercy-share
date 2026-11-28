@@ -98,9 +98,20 @@ internal sealed class FakeScreenRecorder : IScreenRecorder
     {
         IsRecording = false;
         RecordedAreaChanged?.Invoke(this, null);
-        return StopThrows is null
-            ? Task.FromResult(Result)
-            : Task.FromException<CaptureResult>(StopThrows);
+        return FinishAsync();
+    }
+
+    /// <summary>When set, a stop waits for it, the way a long squeeze does.</summary>
+    public TaskCompletionSource? StopWaits { get; set; }
+
+    private async Task<CaptureResult> FinishAsync()
+    {
+        if (StopWaits is not null)
+        {
+            await StopWaits.Task;
+        }
+
+        return StopThrows is null ? Result : throw StopThrows;
     }
 }
 

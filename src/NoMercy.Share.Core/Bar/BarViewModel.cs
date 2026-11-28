@@ -395,8 +395,11 @@ public sealed class BarViewModel : ObservableObject
     /// <summary>True while a bar action runs (area picker, picture, web panel, upload) or a recording does.</summary>
     public bool HasActiveCapture => !_running.IsCompleted || IsRecording;
 
-    /// <summary>The tooltip and screen-reader name of the record button: start, or stop while recording.</summary>
-    public string RecordLabel => Strings.Get(IsRecording ? "bar.record.stop" : "bar.record");
+    /// <summary>True from the stop until the video is squeezed, which can take as long as the recording did.</summary>
+    public bool IsProcessing { get; private set => Set(ref field, value); }
+
+    /// <summary>The tooltip and screen-reader name of the record button: start, stop while recording, or processing.</summary>
+    public string RecordLabel => Strings.Get(IsRecording ? "bar.record.stop" : IsProcessing ? "bar.record.processing" : "bar.record");
 
     /// <summary>How long the recording has run as mm:ss (minutes go past 59), or null when not recording.</summary>
     public string? ElapsedText => IsRecording && _recordingStartedAt is { } started ? Minutes(_clock() - started) : null;
@@ -489,7 +492,7 @@ public sealed class BarViewModel : ObservableObject
 
     private void OnRecordingChanged()
     {
-        Row.IsRecording = IsRecording;
+        Row.IsRecording = IsRecording || IsProcessing;
         OnChanged(nameof(IsRecording));
         OnChanged(nameof(RecordLabel));
         OnChanged(nameof(ElapsedText));
@@ -678,14 +681,28 @@ public sealed class BarViewModel : ObservableObject
         if (_recorder.IsRecording)
         {
             _recordingStartedAt = null;
-            CaptureResult video = await _recorder.StopAsync(cancellationToken);
-            OnRecordingChanged(); // before the sharing, which can take long
-            await ShareAsync(video, cancellationToken);
+            await ShareAsync(await ProcessAsync(_recorder.StopAsync(cancellationToken)), cancellationToken);
             return;
         }
 
         Row.Mode = BarMode.Record;
         ShowRequested?.Invoke(this, EventArgs.Empty); // the hotkey shows a hidden bar
+    }
+
+    /// <summary>Shows the squeeze on the bar until the stopped recording is a finished video, or failed to be one.</summary>
+    private async Task<CaptureResult> ProcessAsync(Task<CaptureResult> stop)
+    {
+        IsProcessing = !stop.IsCompleted;
+        OnRecordingChanged();
+        try
+        {
+            return await stop;
+        }
+        finally
+        {
+            IsProcessing = false;
+            OnRecordingChanged(); // before the sharing, which can take long
+        }
     }
 
     private async Task BeginRecordingAsync(CancellationToken cancellationToken)

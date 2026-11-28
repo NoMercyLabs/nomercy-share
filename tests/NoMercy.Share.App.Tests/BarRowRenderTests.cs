@@ -200,6 +200,29 @@ public sealed class BarRowRenderTests
     }));
 
     [Fact]
+    public void WhileTheVideoIsProcessedABarHiddenBeforeShowsWordsAndAMovingBarInsteadOfTheRedDot()
+    {
+        FakeScreenRecorder recorder = new() { StopWaits = new TaskCompletionSource() };
+        HeadlessApp.Run(() => WithBar((window, bar) =>
+        {
+            Pump(bar.RunAsync(BarAction.Record));
+            Pump(bar.StartRecordingAsync());
+            bar.ClearNotice();
+            window.Dismiss();
+
+            _ = bar.RunAsync(BarAction.Record);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(window.IsVisible);
+            Control[] shown = [.. window.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible)];
+            Assert.Contains(shown.OfType<TextBlock>(), text => text.Text == "Processing video…");
+            Assert.True(Assert.Single(shown.OfType<ProgressBar>()).IsIndeterminate);
+            Assert.DoesNotContain(shown, control => control.Classes.Contains("recording-dot"));
+            Save(window, "row-processing.png");
+        }, recorder: recorder));
+    }
+
+    [Fact]
     public void EscapeOnTheBarHidesIt() => HeadlessApp.Run(() => WithBar((window, _) =>
     {
         window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
@@ -248,7 +271,17 @@ public sealed class BarRowRenderTests
         Assert.True(task.IsCompletedSuccessfully, "the UI work did not finish");
     }
 
-    private static void WithBar(Action<BarWindow, BarViewModel> test, ICaptureExclusion? exclusion = null)
+    private static void Save(Window window, string picture)
+    {
+        using Avalonia.Media.Imaging.WriteableBitmap? frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        if (Environment.GetEnvironmentVariable(RenderFolderVariable) is { Length: > 0 } folder)
+        {
+            frame.Save(Path.Combine(folder, picture));
+        }
+    }
+
+    private static void WithBar(Action<BarWindow, BarViewModel> test, ICaptureExclusion? exclusion = null, FakeScreenRecorder? recorder = null)
     {
         string root = Path.Combine(Path.GetTempPath(), $"share-row-render-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
@@ -257,7 +290,7 @@ public sealed class BarRowRenderTests
             BarViewModel bar = new(
                 new CaptureFlow(new FakeScreenCapture(), new FakeCaptureHost(), new CaptureSettings { HideDelayMilliseconds = 0 }),
                 new ShareFlow(new FakeUploader(), new FakeClipboard(), new ExpirySettings(), new ClipboardSettings()),
-                recorder: new FakeScreenRecorder(),
+                recorder: recorder ?? new FakeScreenRecorder(),
                 web: new FakeWebPageCapture(),
                 sound: new RecordingSoundStore(new SettingsFile(Path.Combine(root, "settings.json")),
                     new LiveSettings(new ShareSettings { Recording = new RecordingSettings { Audio = new AudioSettings { Microphone = true } } })));
