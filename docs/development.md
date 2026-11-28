@@ -26,6 +26,14 @@ dotnet test NoMercy.Share.sln
 dotnet run --project src/NoMercy.Share.App
 ```
 
+Build the one-file Windows app that a release ships:
+
+```
+dotnet publish src/NoMercy.Share.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+```
+
+To release, push a version tag such as `v0.1.0`. The `release` workflow builds, tests and publishes `nomercy-share.exe` with its SHA-256 file.
+
 Regenerate the icons from the Moooom icon folder:
 
 ```

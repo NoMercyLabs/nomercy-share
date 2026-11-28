@@ -19,17 +19,15 @@ Your links live in a place **you** choose: a Discord channel, or your own online
 
 ## Get started
 
-NoMercy Share is for **Windows**. There is no installer yet, so you run it from the source code. You need [Git](https://git-scm.com/downloads) and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+NoMercy Share is for **Windows** today. It is built so that Linux and macOS support can be added, but neither exists yet.
 
-Run these in a terminal:
+1. Download **[nomercy-share.exe](https://github.com/NoMercyLabs/nomercy-share/releases/latest/download/nomercy-share.exe)** (64-bit Windows).
+2. Move it to a folder where it can stay, for example `Documents\NoMercy Share`. The app starts with Windows from the place you ran it.
+3. Double-click it. The bar appears.
 
-```
-git clone https://github.com/NoMercyLabs/nomercy-share.git
-cd nomercy-share
-dotnet run --project src/NoMercy.Share.App
-```
+There is nothing else to install. There is no installer and no automatic update yet: to update, quit the app and replace the file. The file is not code-signed, so Windows may warn you that it does not know the publisher. To run it, choose **More info**, then **Run anyway**.
 
-The first start takes longer, because the app is built first. Then the bar appears.
+To build it yourself, see [Development](docs/development.md).
 
 ### Your first screenshot
 
@@ -54,7 +52,7 @@ To use **Copy link**, tell NoMercy Share where to upload. Open **Settings** (the
 
 ### Good to know
 
-- **It keeps running.** After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work. The cross only hides the bar. To quit, open **Settings** and click **Quit NoMercy Share**. You can [turn off the start with Windows](docs/guide.md#open-hide-and-quit). It starts from your copy of the code, so do not move or delete that folder.
+- **It keeps running.** After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work. The cross only hides the bar. To quit, open **Settings** and click **Quit NoMercy Share**. You can [turn off the start with Windows](docs/guide.md#open-hide-and-quit). If you move the file, run it once from its new place.
 - **`Win+Shift+S` is taken over.** If you want the Snipping Tool back, turn that hotkey off in Settings.
 - **Recording needs FFmpeg.** If you do not have it when you click **Start**, the app offers to download it for you.
 - **Web page capture needs Edge or Chrome.** Windows ships with Edge. Pages open signed out; to capture what you see while signed in, use the [browser extension](docs/browser-extension.md).
