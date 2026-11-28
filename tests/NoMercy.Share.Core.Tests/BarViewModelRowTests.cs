@@ -152,6 +152,45 @@ public sealed class BarViewModelRowTests : IDisposable
         Assert.Equal(mode, bar.Row.Mode);
     }
 
+    [Theory]
+    [InlineData(CaptureKind.Window, false)]
+    [InlineData(CaptureKind.FullScreen, false)]
+    [InlineData(CaptureKind.Window, true)]
+    public async Task ARestartedBarMarksWhatWasRecordedLastAlsoAfterAScreenshot(CaptureKind recorded, bool screenshotAfter)
+    {
+        BarViewModel before = Bar();
+        await before.RunAsync(BarAction.Record);
+        await before.PickTargetAsync(recorded);
+        await before.StartRecordingAsync();
+        await before.RunAsync(BarAction.Record);
+        if (screenshotAfter)
+        {
+            await before.RunAsync(BarAction.FullScreen);
+        }
+
+        BarViewModel restarted = Bar();
+
+        Assert.Equal(recorded, restarted.Row.RecordSource);
+    }
+
+    [Fact]
+    public async Task TheCrossAsksToHideTheBarWhileTheVideoIsStillProcessed()
+    {
+        BarViewModel bar = Bar();
+        await bar.RunAsync(BarAction.Record);
+        await bar.StartRecordingAsync();
+        _recorder.StopWaits = new TaskCompletionSource();
+        Task stop = bar.RunAsync(BarAction.Record);
+        int closes = 0;
+        bar.CloseRequested += (_, _) => closes++;
+
+        await bar.RunAsync(BarAction.Close);
+
+        Assert.Equal(1, closes);
+        _recorder.StopWaits.SetResult();
+        await stop;
+    }
+
     [Fact]
     public async Task TheModeFollowsWhatWasStartedByAHotkey()
     {

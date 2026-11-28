@@ -20,6 +20,30 @@ public sealed class BarHiddenTests
         Assert.False(window.IsClosed);
     }));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheCrossHidesABarThatStillHasSomethingToShowAndNewsBringsItBack(bool question) => HeadlessApp.Run(() => WithBar((window, bar) =>
+    {
+        window.Summon();
+        if (question)
+        {
+            bar.CheckFolderAccess();
+        }
+        else
+        {
+            bar.ShowMessage("Uploading");
+        }
+
+        bar.ActionCommand.Execute(BarAction.Close);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(window.IsVisible);
+
+        bar.ShowMessage("Link copied");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.IsVisible);
+    }));
+
     [Fact]
     public void ANoticeWhileHiddenShowsTheBarUntilTheNoticeEnds() => HeadlessApp.Run(() => WithBar((window, bar) =>
     {

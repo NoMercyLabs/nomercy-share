@@ -34,6 +34,9 @@ public partial class BarWindow : Window
     /// <summary>True while the user wants the bar on screen; otherwise it shows only while a notice, a question or a recording needs it.</summary>
     private bool _called;
 
+    /// <summary>The cross put the bar away: what it was already showing no longer holds it on screen. News brings it back.</summary>
+    private bool _putAway;
+
     private bool _quitting;
 
     public bool IsClosed { get; private set; }
@@ -45,6 +48,7 @@ public partial class BarWindow : Window
     public void Summon()
     {
         _called = true;
+        _putAway = false;
         Show();
         MoveToPointerScreen();
         Activate(); // only a window that had the focus can notice a click somewhere else
@@ -107,8 +111,19 @@ public partial class BarWindow : Window
         Topmost = true;
     }
 
+    // A running recording always shows: the bar holds its timer and its stop button.
     private bool IsNeeded =>
-        _called || DataContext is BarViewModel bar && (bar.Notice is not null || bar.Ask is not null || bar.Choice is not null || bar.IsRecording || bar.IsProcessing);
+        _called || DataContext is BarViewModel bar
+        && (bar.IsRecording || !_putAway && (bar.Notice is not null || bar.Ask is not null || bar.Choice is not null || bar.IsProcessing));
+
+    private static bool IsNews(BarViewModel bar, string? changed) => changed switch
+    {
+        nameof(BarViewModel.Notice) => bar.Notice is not null,
+        nameof(BarViewModel.Ask) => bar.Ask is not null,
+        nameof(BarViewModel.Choice) => bar.Choice is not null,
+        nameof(BarViewModel.IsProcessing) => bar.IsProcessing,
+        _ => false
+    };
 
     private void ShowWhileNeeded()
     {
@@ -187,7 +202,11 @@ public partial class BarWindow : Window
         DataContext = viewModel;
         _store = store;
         _settings = settings;
-        viewModel.CloseRequested += (_, _) => Dismiss();
+        viewModel.CloseRequested += (_, _) =>
+        {
+            _putAway = true;
+            Dismiss();
+        };
         viewModel.ShowRequested += (_, _) => Summon();
         Closing += (_, e) =>
         {
@@ -353,6 +372,11 @@ public partial class BarWindow : Window
         if (e.PropertyName is nameof(BarViewModel.Notice) or nameof(BarViewModel.Ask) or nameof(BarViewModel.Choice) or nameof(BarViewModel.IsRecording)
             or nameof(BarViewModel.IsProcessing))
         {
+            if (DataContext is BarViewModel changed && IsNews(changed, e.PropertyName))
+            {
+                _putAway = false;
+            }
+
             ShowWhileNeeded();
         }
     }

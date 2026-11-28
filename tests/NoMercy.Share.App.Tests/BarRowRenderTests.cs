@@ -24,7 +24,7 @@ public sealed class BarRowRenderTests
 
     private static readonly string[] Modes = ["Screenshot", "Record the screen", "Capture a web page"];
     private static readonly string[] Targets = ["Area", "Window", "Full screen"];
-    private static readonly string[] Tail = ["Recent links", "Settings", "Close NoMercy Share"];
+    private static readonly string[] Tail = ["Recent links", "Settings", "Hide the bar"];
 
     [Fact]
     public void ScreenshotModeShowsTheModesAndTheTargets() => HeadlessApp.Run(() => WithBar((window, bar) =>

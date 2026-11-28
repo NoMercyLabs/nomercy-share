@@ -203,6 +203,11 @@ public sealed class BarViewModel : ObservableObject
             Row.ScreenshotSource = last.Source;
         }
 
+        if (_lastAction?.LoadRecordSource() is { } recorded)
+        {
+            Row.RecordSource = recorded;
+        }
+
         Row.Mode = last?.Task switch
         {
             LastActionTask.Recording => BarMode.Record,
@@ -430,8 +435,19 @@ public sealed class BarViewModel : ObservableObject
     public void RefreshElapsed() => OnChanged(nameof(ElapsedText));
 
     /// <summary>Runs one button. Never throws: a failure becomes a notice.</summary>
-    public Task RunAsync(BarAction action, CancellationToken cancellationToken = default) =>
-        GuardAsync(action, () => _actions[action](cancellationToken));
+    public Task RunAsync(BarAction action, CancellationToken cancellationToken = default)
+    {
+        if (action != BarAction.Close)
+        {
+            return GuardAsync(action, () => _actions[action](cancellationToken));
+        }
+
+        // The cross works at any moment; the guard would drop it while an upload or the squeeze runs.
+        CancelWhatWaitsForTheUser();
+        ClearNotice();
+        CloseRecent();
+        return _actions[action](cancellationToken);
+    }
 
     private async Task GuardAsync(BarAction action, Func<Task> work)
     {

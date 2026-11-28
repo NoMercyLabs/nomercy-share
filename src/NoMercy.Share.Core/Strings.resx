@@ -27,7 +27,8 @@
   <data name="bar.webpage" xml:space="preserve"><value>Capture a web page</value></data>
   <data name="bar.recent" xml:space="preserve"><value>Recent links</value></data>
   <data name="bar.settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="bar.close" xml:space="preserve"><value>Close NoMercy Share</value></data>
+  <data name="bar.close" xml:space="preserve"><value>Hide the bar</value></data>
+  <data name="settings.close" xml:space="preserve"><value>Close settings</value></data>
   <data name="notice.later" xml:space="preserve"><value>Coming in a later step</value></data>
   <data name="settings.title" xml:space="preserve"><value>NoMercy Share settings</value></data>
   <data name="settings.section.general" xml:space="preserve"><value>General</value></data>

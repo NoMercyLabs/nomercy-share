@@ -62,7 +62,7 @@ public sealed class WebCapturePanelRenderTests
     [Fact]
     public void TheCrossOfTheBarClosesThePanelAndHidesTheBar() => WithWindow((window, _, capture, bar) =>
     {
-        Click(window, BarButton(window, "Close NoMercy Share"));
+        Click(window, BarButton(window, "Hide the bar"));
 
         Assert.False(window.IsVisible);
         Assert.Null(bar.WebPanel);

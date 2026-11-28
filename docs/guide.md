@@ -21,7 +21,7 @@ How to use NoMercy Share, one task at a time. New here? Start with the [README](
 NoMercy Share starts hidden when you sign in to Windows, so its hotkeys always work. This begins after you have run it once.
 
 - **Show the bar:** press `Win+Shift+S` (this also starts a capture), or start the app again.
-- **Hide the bar:** click the cross, press Esc, or click in another program. This hides an idle bar. It stays while it has something to show, such as a recording or a message. During an upload or video processing, the cross does nothing.
+- **Hide the bar:** click the cross, press Esc, or click in another program. The cross and Esc hide the bar even while it shows a message or a choice, or while a video is processed. It comes back when there is news. A running recording keeps the bar on screen. A click in another program hides an idle bar only.
 - **Quit the app:** open **Settings** and click **Quit NoMercy Share**.
 
 To stop it starting with Windows, set `Bar.StartAtSignIn` to `false` in the [settings file](settings-file.md). The change takes effect the next time the app starts.
@@ -30,7 +30,7 @@ To stop it starting with Windows, set `Bar.StartAtSignIn` to `false` in the [set
 
 The bar floats above your other windows. Drag it by the handle on the left, and it remembers where you left it. The icon buttons have tooltips. Tab and Enter work if you prefer the keyboard.
 
-From left to right: the handle, **Screenshot**, **Record the screen**, **Capture a web page**, the buttons that belong to the one you picked, then **Recent links**, **Settings** and **Close**.
+From left to right: the handle, **Screenshot**, **Record the screen**, **Capture a web page**, the buttons that belong to the one you picked, then **Recent links**, **Settings** and the cross, **Hide the bar**.
 
 | You pick | The row adds | When something happens |
 | --- | --- | --- |

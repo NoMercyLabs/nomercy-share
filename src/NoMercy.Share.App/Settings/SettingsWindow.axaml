@@ -345,7 +345,7 @@
       </ScrollViewer>
     </Grid>
   </DockPanel>
-  <Button Classes="bar close" Click="OnCancelClick" ToolTip.Tip="{local:Loc bar.close}" AutomationProperties.Name="{local:Loc bar.close}">
+  <Button Classes="bar close" Click="OnCancelClick" ToolTip.Tip="{local:Loc settings.close}" AutomationProperties.Name="{local:Loc settings.close}">
     <icons:MoooomIcon Kind="cross" />
   </Button>
   </Panel>

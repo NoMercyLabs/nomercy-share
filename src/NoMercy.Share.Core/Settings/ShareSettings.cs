@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using NoMercy.Share.Core.NativeHost;
 
 namespace NoMercy.Share.Core.Settings;
@@ -11,6 +12,10 @@ public sealed record BarSettings
 
     /// <summary>What the bar hotkey starts again.</summary>
     public Bar.LastAction LastAction { get; init; } = new();
+
+    /// <summary>What was recorded last, kept apart so a later screenshot does not forget it. Null before the first recording.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<Capture.CaptureKind>))]
+    public Capture.CaptureKind? LastRecordSource { get; init; }
 
     public int NoticeSeconds { get; init; } = ShareDefaults.NoticeSeconds;
 
