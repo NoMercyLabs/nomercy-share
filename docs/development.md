@@ -31,7 +31,7 @@ Build the installer and the update feed that a release ships ([Velopack](https:/
 ```
 dotnet publish src/NoMercy.Share.App -c Release -r win-x64 --self-contained -p:DebugType=none -p:Version=0.2.0 -o publish
 dotnet tool restore
-dotnet vpk pack --packId NoMercyShare --packTitle "NoMercy Share" --packAuthors "NoMercy Labs" --packVersion 0.2.0 --packDir publish --mainExe nomercy-share.exe --icon src/NoMercy.Share.App/Assets/brand/nomercy-share.ico --splashImage src/NoMercy.Share.App/Assets/brand/installer-splash.png -o releases
+dotnet vpk pack --packId NoMercyShare --packTitle "NoMercy Share" --packAuthors "NoMercy Labs" --packVersion 0.2.0 --packDir publish --mainExe nomercy-share.exe --runtime win-x64 --icon src/NoMercy.Share.App/Assets/brand/nomercy-share.ico --splashImage src/NoMercy.Share.App/Assets/brand/installer-splash.png -o releases
 ```
 
 To release, push a version tag such as `v0.2.0`. The `release` workflow builds, tests, packs and publishes it; installed copies then update themselves.

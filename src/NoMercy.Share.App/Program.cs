@@ -21,7 +21,9 @@ public static class Program
         }
 
         // First after the platform check: it handles the installer's own starts, and installs a downloaded update before the app opens.
+        // Installing closes every running copy, so a second start, or the browser starting its host, must leave the update alone.
         VelopackApp.Build()
+            .SetAutoApplyOnStartup(NativeHostArguments.Origin(args) is null && !SingleInstance.IsRunning(ShareDefaults.SingleInstanceName))
             .OnBeforeUninstallFastCallback(_ => Uninstall.RemoveWindowsEntries())
             .Run();
 

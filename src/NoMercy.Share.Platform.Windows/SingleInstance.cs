@@ -19,6 +19,18 @@ public sealed class SingleInstance : IDisposable
         _call = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\{name}.call");
     }
 
+    /// <summary>True when a first copy holds the name now. Asking takes nothing, so it can be asked before the app decides what to do.</summary>
+    public static bool IsRunning(string name)
+    {
+        if (!Mutex.TryOpenExisting($@"Local\{name}", out Mutex? held))
+        {
+            return false;
+        }
+
+        held.Dispose();
+        return true;
+    }
+
     public bool IsFirst { get; }
 
     /// <summary>Runs on a pool thread each time a later copy calls.</summary>

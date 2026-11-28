@@ -34,6 +34,20 @@ public sealed class SingleInstanceTests
     }
 
     [Fact]
+    public void AskingWhetherACopyRunsTakesNothing()
+    {
+        Assert.False(SingleInstance.IsRunning(_name));
+        using (SingleInstance first = new(_name))
+        {
+            Assert.True(SingleInstance.IsRunning(_name));
+        }
+
+        Assert.False(SingleInstance.IsRunning(_name));
+        using SingleInstance next = new(_name);
+        Assert.True(next.IsFirst);
+    }
+
+    [Fact]
     public void TheNameIsFreeAgainAfterTheFirstCopyEnds()
     {
         new SingleInstance(_name).Dispose();

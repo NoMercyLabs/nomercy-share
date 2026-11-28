@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           dotnet vpk pack --packId NoMercyShare --packTitle "NoMercy Share" --packAuthors "NoMercy Labs" \
-            --packVersion "${GITHUB_REF_NAME#v}" --packDir publish --mainExe nomercy-share.exe \
+            --packVersion "${GITHUB_REF_NAME#v}" --packDir publish --mainExe nomercy-share.exe --runtime win-x64 \
             --icon src/NoMercy.Share.App/Assets/brand/nomercy-share.ico \
             --splashImage src/NoMercy.Share.App/Assets/brand/installer-splash.png --splashProgressColor "#0ED3B0" \
             -o releases
