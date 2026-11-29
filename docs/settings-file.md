@@ -12,7 +12,7 @@ Only an installed copy updates itself. A copy built from source never does.
 | --- | --- | --- |
 | `Updates.Enabled` | `true` | Looks for a newer version at each start and then every few hours. |
 | `Updates.CheckHours` | 6 | The hours between two looks. |
-| `Updates.Source` | `https://github.com/NoMercyLabs/nomercy-share` | Where releases come from: a GitHub repository address, or a folder or web address that holds packed releases. The app installs what it finds there, so only point it at a place you trust. |
+| `Updates.Source` | `https://github.com/NoMercyLabs/nomercy-share` | Where releases come from: a GitHub repository address, or a folder or web address that holds packed releases. A GitHub repository is read from the files of its latest release, not through the GitHub API, which refuses after 60 anonymous requests an hour. The app installs what it finds there, so only point it at a place you trust. |
 
 ## Capture
 
