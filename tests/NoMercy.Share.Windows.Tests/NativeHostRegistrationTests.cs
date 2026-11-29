@@ -19,7 +19,8 @@ public sealed class NativeHostRegistrationTests : IDisposable
 
     public void Dispose()
     {
-        Registry.CurrentUser.DeleteSubKeyTree(_softwareKey.Split('\\')[0] + @"\NoMercyShareTest", throwOnMissingSubKey: false);
+        // Only this test's own key: the parent is shared with test classes that run at the same time.
+        Registry.CurrentUser.DeleteSubKeyTree(_softwareKey, throwOnMissingSubKey: false);
         Directory.Delete(_folder, recursive: true);
     }
 
