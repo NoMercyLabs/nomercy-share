@@ -33,6 +33,7 @@ public sealed class BarChoiceRenderTests
             Dispatcher.UIThread.RunJobs();
             Assert.True(capture.IsCompletedSuccessfully);
             Assert.True(window.IsVisible);
+            Assert.True(window.IsActive); // a hotkey screenshot never summoned the bar; without the focus it cannot notice a click outside
 
             Button[] buttons = [.. window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("ask") && button.IsEffectivelyVisible)];
             Assert.Equal(["Copy link", "Done"], buttons.Select(button => button.Content));

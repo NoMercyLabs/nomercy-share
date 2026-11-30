@@ -59,7 +59,7 @@ public sealed class App : Application
             ServiceProvider services = BuildServices(() => _window);
             ShareSettings settings = services.GetRequiredService<ShareSettings>();
             BarWindow window = new(services.GetRequiredService<BarViewModel>(), services.GetRequiredService<BarPositionStore>(), settings.Bar,
-                services.GetRequiredService<ICaptureExclusion>(), services.GetService<IPointerMonitor>());
+                services.GetRequiredService<ICaptureExclusion>(), services.GetService<IPointerMonitor>(), services.GetService<IForegroundGrant>());
             _window = window;
             _ = new RecordingBorderPresenter(services.GetRequiredService<IScreenRecorder>(),
                 () => [.. window.Screens.All.Select(screen => (new ScreenRect(screen.Bounds.X, screen.Bounds.Y, screen.Bounds.Width, screen.Bounds.Height), screen.Scaling))],

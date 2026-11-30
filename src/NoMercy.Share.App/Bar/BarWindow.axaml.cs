@@ -146,6 +146,7 @@ public partial class BarWindow : Window
 
     private ICaptureExclusion? _exclusion;
     private IPointerMonitor? _pointer;
+    private IForegroundGrant? _foreground;
 
     private readonly List<TopLevel> _popups = [];
 
@@ -199,10 +200,12 @@ public partial class BarWindow : Window
     }
 
     public BarWindow(
-        BarViewModel viewModel, BarPositionStore store, BarSettings settings, ICaptureExclusion? exclusion = null, IPointerMonitor? pointer = null) : this()
+        BarViewModel viewModel, BarPositionStore store, BarSettings settings, ICaptureExclusion? exclusion = null, IPointerMonitor? pointer = null,
+        IForegroundGrant? foreground = null) : this()
     {
         _exclusion = exclusion;
         _pointer = pointer;
+        _foreground = foreground;
         Opened += (_, _) => ApplyCaptureExclusion(this);
         DataContext = viewModel;
         _store = store;
@@ -359,6 +362,13 @@ public partial class BarWindow : Window
         // The bar does not take the focus when shown, and the panel's address field is typed in.
         if (e.PropertyName == nameof(BarViewModel.WebPanel) && DataContext is BarViewModel { WebPanel: not null })
         {
+            Activate();
+        }
+
+        // A hotkey screenshot shows the box without the focus; only a window that has it can notice a click outside.
+        if (e.PropertyName == nameof(BarViewModel.Choice) && DataContext is BarViewModel { Choice.CanCopyImage: true })
+        {
+            _foreground?.BringToForeground(TryGetPlatformHandle()?.Handle ?? 0);
             Activate();
         }
 
