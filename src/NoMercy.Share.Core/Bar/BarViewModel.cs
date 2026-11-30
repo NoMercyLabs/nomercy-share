@@ -820,6 +820,12 @@ public sealed class BarViewModel : ObservableObject
         if (_flow.CanShare)
         {
             Choice = new CaptureChoice(capture);
+            if (Choice.CanCopyImage)
+            {
+                // A picture is on the clipboard at once; the choice stays for a link.
+                await _flow.CopyImageAsync(capture, cancellationToken);
+            }
+
             return;
         }
 

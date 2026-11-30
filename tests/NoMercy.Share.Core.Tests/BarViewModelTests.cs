@@ -31,7 +31,6 @@ public sealed class BarViewModelTests
         Assert.Equal(["region"], _screen.Calls);
         Assert.Equal("/tmp/region.png", Assert.Single(_uploader.Uploads).File);
         Assert.Equal(["https://share.example.test/abc"], _clipboard.Texts);
-        Assert.Empty(_clipboard.Images);
     }
 
     [Fact]

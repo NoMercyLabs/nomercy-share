@@ -15,8 +15,17 @@ public sealed class FfmpegEncoderProbe(Func<RecordingSettings> current) : IEncod
 
     private readonly ConcurrentDictionary<string, Task<IReadOnlyList<string>>> _answers = new();
 
-    public Task<IReadOnlyList<string>> WorkingFamiliesAsync(string codec, CancellationToken cancellationToken = default) =>
-        _answers.GetOrAdd(codec, ProbeAsync);
+    public async Task<IReadOnlyList<string>> WorkingFamiliesAsync(string codec, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<string> working = await _answers.GetOrAdd(codec, ProbeAsync);
+        if (working.Count <= 1)
+        {
+            // CPU only can be a busy or waking GPU: keep only answers that found one, so the next open tests again.
+            _answers.TryRemove(codec, out _);
+        }
+
+        return working;
+    }
 
     private async Task<IReadOnlyList<string>> ProbeAsync(string codec)
     {

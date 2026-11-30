@@ -110,7 +110,7 @@ public sealed class ShareFlowTests
 
         Assert.Equal("Upload failed: access denied (403). The file is kept.", bar.Notice);
         Assert.Empty(_clipboard.Texts);
-        Assert.Empty(_clipboard.Images);
+        Assert.Equal(["/tmp/fullscreen.png"], _clipboard.Images); // the picture copied at capture stays
     }
 
     [Fact]

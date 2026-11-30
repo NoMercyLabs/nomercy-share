@@ -89,7 +89,7 @@ public sealed class CaptureFlowTests
         await bar.RunAsync(action);
         await bar.CopyImageAsync();
 
-        Assert.Equal([$"/tmp/{call}.png"], _clipboard.Images);
+        Assert.Equal([$"/tmp/{call}.png"], _clipboard.Images.Distinct());
         Assert.Equal("Picture copied", bar.Notice);
     }
 

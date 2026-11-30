@@ -18,18 +18,17 @@ public sealed class BarViewModelChoiceTests
         new FakeScreenRecorder());
 
     [Fact]
-    public async Task AScreenshotWaitsForTheChoiceAndUploadsAndCopiesNothing()
+    public async Task AScreenshotIsCopiedAtOnceAndStillOffersTheLinkWithoutUploading()
     {
         BarViewModel bar = Bar();
 
         await bar.RunAsync(BarAction.Region);
 
         Assert.NotNull(bar.Choice);
-        Assert.True(bar.Choice.CanCopyImage);
         Assert.True(bar.Choice.CanShareLink);
+        Assert.Equal(["/tmp/region.png"], _clipboard.Images);
         Assert.Empty(_uploader.Uploads);
         Assert.Empty(_clipboard.Texts);
-        Assert.Empty(_clipboard.Images);
     }
 
     [Fact]
@@ -40,7 +39,7 @@ public sealed class BarViewModelChoiceTests
 
         await bar.CopyImageAsync();
 
-        Assert.Equal(["/tmp/region.png"], _clipboard.Images);
+        Assert.Equal(["/tmp/region.png"], _clipboard.Images.Distinct());
         Assert.Empty(_clipboard.Texts);
         Assert.Empty(_uploader.Uploads);
         Assert.Null(bar.Choice);
@@ -60,7 +59,6 @@ public sealed class BarViewModelChoiceTests
 
         Assert.Equal("/tmp/region.png", Assert.Single(_uploader.Uploads).File);
         Assert.Equal(["https://share.example.test/abc"], _clipboard.Texts);
-        Assert.Empty(_clipboard.Images);
         Assert.Null(bar.Choice);
     }
 
@@ -89,11 +87,11 @@ public sealed class BarViewModelChoiceTests
         Assert.NotNull(bar.Choice);
         Assert.Contains("no network", bar.Notice, StringComparison.Ordinal);
         await bar.CopyImageAsync();
-        Assert.Equal(["/tmp/region.png"], _clipboard.Images);
+        Assert.Equal(["/tmp/region.png"], _clipboard.Images.Distinct());
     }
 
     [Fact]
-    public async Task NotNowDropsTheChoiceAndTouchesNothing()
+    public async Task NotNowDropsTheChoiceAndUploadsNothing()
     {
         BarViewModel bar = Bar();
         await bar.RunAsync(BarAction.Region);
@@ -102,7 +100,7 @@ public sealed class BarViewModelChoiceTests
 
         Assert.Null(bar.Choice);
         Assert.Empty(_uploader.Uploads);
-        Assert.Empty(_clipboard.Images);
+        Assert.Equal(["/tmp/region.png"], _clipboard.Images);
     }
 
     [Fact]
