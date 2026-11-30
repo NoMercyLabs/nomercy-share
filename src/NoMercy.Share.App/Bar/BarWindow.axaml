@@ -134,9 +134,7 @@
       <StackPanel Orientation="Horizontal" Spacing="{DynamicResource Nm-Space-3}">
         <TextBlock Text="{Binding Choice.Text, FallbackValue={x:Null}}" Foreground="{DynamicResource Nm-Text-Secondary-Brush}" FontSize="{DynamicResource Nm-Font-Size-Sm}"
                    VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
-        <Button x:Name="CopyImageButton" Classes="bar ask first" Command="{Binding CopyImageCommand}" Content="{local:Loc choice.copyimage}"
-                IsVisible="{Binding Choice.CanCopyImage, FallbackValue=False}" />
-        <Button x:Name="CopyLinkButton" Classes="bar ask" Command="{Binding ShareLinkCommand}" Content="{local:Loc choice.copylink}" />
+        <Button x:Name="CopyLinkButton" Classes="bar ask first" Command="{Binding ShareLinkCommand}" Content="{local:Loc choice.copylink}" />
         <Button Classes="bar ask" Command="{Binding DismissChoiceCommand}" Content="{local:Loc choice.done}" />
       </StackPanel>
     </Border>

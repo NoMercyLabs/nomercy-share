@@ -79,6 +79,11 @@ public partial class BarWindow : Window
     {
         if (DataContext is not BarViewModel { HasActiveCapture: true })
         {
+            if (DataContext is BarViewModel { Choice.CanCopyImage: true } copied)
+            {
+                copied.DismissChoiceCommand.Execute(null); // the picture is on the clipboard already; a video keeps its choice
+            }
+
             Dismiss();
         }
     }

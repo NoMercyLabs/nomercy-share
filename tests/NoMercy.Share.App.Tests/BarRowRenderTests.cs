@@ -188,15 +188,26 @@ public sealed class BarRowRenderTests
     }));
 
     [Fact]
-    public void AClickOutsideLeavesACaptureThatWaitsForCopyOrLink() => HeadlessApp.Run(() => WithBar((window, bar) =>
+    public void AClickOutsideDropsAScreenshotThatIsAlreadyCopied() => HeadlessApp.Run(() => WithBar((window, bar) =>
     {
         Pump(bar.RunAsync(BarAction.Region));
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(bar.Choice);
 
         window.ClickedOutside();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.NotNull(bar.Choice);
-        Assert.True(window.IsVisible);
+        Assert.Null(bar.Choice);
+        Assert.False(window.IsVisible);
+    }));
+
+    [Fact]
+    public void AScreenshotOffersNoCopyImageButtonAsItIsCopiedAlready() => HeadlessApp.Run(() => WithBar((window, bar) =>
+    {
+        Pump(bar.RunAsync(BarAction.Region));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(window.FindControl<Button>("CopyImageButton"));
     }));
 
     [Fact]

@@ -137,7 +137,7 @@
   <data name="ask.delete" xml:space="preserve"><value>Delete</value></data>
   <data name="ask.remove" xml:space="preserve"><value>Remove</value></data>
   <data name="ask.cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="choice.picture" xml:space="preserve"><value>Screenshot saved</value></data>
+  <data name="choice.picture" xml:space="preserve"><value>Screenshot copied</value></data>
   <data name="choice.video" xml:space="preserve"><value>Recording saved</value></data>
   <data name="choice.copyimage" xml:space="preserve"><value>Copy image</value></data>
   <data name="choice.copylink" xml:space="preserve"><value>Copy link</value></data>

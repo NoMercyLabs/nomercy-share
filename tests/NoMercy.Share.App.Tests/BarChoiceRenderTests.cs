@@ -15,7 +15,7 @@ public sealed class BarChoiceRenderTests
     private const double MinimumHitSize = 36;
 
     [Fact]
-    public void AfterAScreenshotTheBarOffersImageLinkAndDone() => HeadlessApp.Run(RenderTheChoice);
+    public void AfterAScreenshotTheBarOffersLinkAndDone() => HeadlessApp.Run(RenderTheChoice);
 
     private static void RenderTheChoice()
     {
@@ -35,7 +35,7 @@ public sealed class BarChoiceRenderTests
             Assert.True(window.IsVisible);
 
             Button[] buttons = [.. window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("ask") && button.IsEffectivelyVisible)];
-            Assert.Equal(["Copy image", "Copy link", "Done"], buttons.Select(button => button.Content));
+            Assert.Equal(["Copy link", "Done"], buttons.Select(button => button.Content));
             Assert.All(buttons, button => Assert.True(button.Bounds.Height >= MinimumHitSize));
 
             using Avalonia.Media.Imaging.WriteableBitmap? frame = window.CaptureRenderedFrame();
