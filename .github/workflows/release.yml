@@ -9,7 +9,21 @@ permissions:
   contents: write
 
 jobs:
+  # ci.yml already builds and tests this commit; the release waits for that run instead of testing it again.
+  ci-green:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for the green ci run of the tagged commit
+        run: bash .github/ci-green.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+
   windows:
+    needs: ci-green
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -17,8 +31,6 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: dotnet build NoMercy.Share.sln -c Release
-      - run: dotnet test NoMercy.Share.sln -c Release --no-build
       - name: Publish the app with .NET included
         shell: bash
         run: |
