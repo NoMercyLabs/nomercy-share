@@ -37,6 +37,21 @@ public sealed class FfmpegArgumentsTests
     }
 
     [Fact]
+    public void TheWindowRecordPassReadsRawBgraFramesOfOneFixedSizeFromItsInput()
+    {
+        IReadOnlyList<string> args = FfmpegArguments.RecordFromPipe(width: 640, height: 480, frameRate: 30, outputPath: "C:/caps/a.mkv", flushEachPacket: true);
+
+        Assert.Equal(
+        [
+            "-hide_banner", "-loglevel", "warning", "-nostats",
+            "-f", "rawvideo", "-pix_fmt", "bgra", "-video_size", "640x480", "-framerate", "30", "-i", "pipe:0",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
+            "-flush_packets", "1",
+            "-y", "C:/caps/a.mkv"
+        ], args);
+    }
+
+    [Fact]
     public void TheDesktopDuplicationProbeGrabsOneFrameOfTheSameInputAndWritesNoFile()
     {
         RecordingTarget target = new(MonitorIndex: 1, OffsetX: 100, OffsetY: 50, Width: 320, Height: 240);

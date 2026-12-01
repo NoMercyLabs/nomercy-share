@@ -22,6 +22,7 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
 
     private FfmpegProcess? _recording;
     private RecordingSound? _sound;
+    private WindowFramePump? _pump;
     private string? _ffmpeg;
     private string? _rawPath;
     private RecordingTarget _target;
@@ -50,26 +51,63 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
         _settings = current();
         string ffmpeg = FfmpegLocator.Find(_settings.FfmpegPath, Environment.GetEnvironmentVariable("PATH"), FfmpegLocator.NoMercyBuilds())
             ?? throw new RecordingException(Strings.Get("error.ffmpeg.missing"));
-        ScreenRect region = await RegionOfAsync(options.Source, cancellationToken);
-        IReadOnlyList<ScreenRect> monitors;
-        using (DpiScope.PerMonitor())
+        WindowFramePump? pump = null;
+        try
         {
-            monitors = MonitorList.Current();
+            ScreenRect region;
+            if (options.Source == CaptureKind.Window)
+            {
+                (region, pump) = OpenWindow();
+            }
+            else
+            {
+                region = await RegionOfAsync(options.Source, cancellationToken);
+            }
+
+            IReadOnlyList<ScreenRect> monitors;
+            using (DpiScope.PerMonitor())
+            {
+                monitors = MonitorList.Current();
+            }
+
+            _target = RecordingTarget.For(region, monitors);
+            _rawPath = files.NewPath(RawExtension);
+            _ffmpeg = ffmpeg;
+            ScreenRect area = _target.AreaOn(monitors);
+            bool flush = _settings.Audio.Any;
+            // A window is recorded from its own picture, so what covers it or hides it does not show.
+            FfmpegProcess recording = await GrabAsync(ffmpeg, pump is not null
+                ? FfmpegArguments.RecordFromPipe(pump.Width, pump.Height, _settings.FrameRate, _rawPath, flush)
+                : await DesktopDuplicationWorksAsync(ffmpeg, cancellationToken)
+                    ? FfmpegArguments.Record(_target, _settings.FrameRate, _rawPath, flush)
+                    : FfmpegArguments.RecordWithGdi(area, _settings.FrameRate, _rawPath, flush), pump);
+
+            _pump = pump;
+            _recording = recording;
+            // Raised before the watch starts, so the null of an early death cannot come first.
+            RecordedAreaChanged?.Invoke(this, area);
+            _ = WatchAsync(recording, _rawPath, pump);
         }
+        catch
+        {
+            pump?.Dispose();
+            throw;
+        }
+    }
 
-        _target = RecordingTarget.For(region, monitors);
-        _rawPath = files.NewPath(RawExtension);
-        _ffmpeg = ffmpeg;
-        ScreenRect area = _target.AreaOn(monitors);
-        bool flush = _settings.Audio.Any;
-        FfmpegProcess recording = await GrabAsync(ffmpeg, await DesktopDuplicationWorksAsync(ffmpeg, cancellationToken)
-            ? FfmpegArguments.Record(_target, _settings.FrameRate, _rawPath, flush)
-            : FfmpegArguments.RecordWithGdi(area, _settings.FrameRate, _rawPath, flush));
-
-        _recording = recording;
-        // Raised before the watch starts, so the null of an early death cannot come first.
-        RecordedAreaChanged?.Invoke(this, area);
-        _ = WatchAsync(recording, _rawPath);
+    /// <summary>The window to record, found now: its rectangle for the border and the pump that takes its pictures.</summary>
+    private (ScreenRect Region, WindowFramePump Pump) OpenWindow()
+    {
+        using DpiScope scope = DpiScope.PerMonitor();
+        try
+        {
+            nint window = WindowFinder.FindTarget();
+            return (WindowFinder.VisibleBounds(window, WindowFinder.OuterBounds(window)), WindowFramePump.Open(window, _settings.FrameRate));
+        }
+        catch (InvalidOperationException error)
+        {
+            throw new RecordingException(error.Message);
+        }
     }
 
     /// <summary>Desktop Duplication cannot start over Remote Desktop, among other places; the recording then uses GDI.</summary>
@@ -86,9 +124,10 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
     }
 
     /// <summary>Starts one grab with its sound; a grab that quits at once leaves no file and throws ffmpeg's reason.</summary>
-    private async Task<FfmpegProcess> GrabAsync(string ffmpeg, IReadOnlyList<string> arguments)
+    private async Task<FfmpegProcess> GrabAsync(string ffmpeg, IReadOnlyList<string> arguments, WindowFramePump? pump)
     {
         FfmpegProcess recording = FfmpegProcess.Start(ffmpeg, arguments);
+        pump?.Begin(recording.Input);
         _clock = Stopwatch.StartNew();
         _sound = null;
         StartNotice = null;
@@ -123,20 +162,7 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
         }
 
         using DpiScope scope = DpiScope.PerMonitor();
-        return source == CaptureKind.Window ? TargetWindowBounds() : GdiScreen.CursorMonitor();
-    }
-
-    private static ScreenRect TargetWindowBounds()
-    {
-        try
-        {
-            nint window = WindowFinder.FindTarget();
-            return WindowFinder.VisibleBounds(window, WindowFinder.OuterBounds(window));
-        }
-        catch (InvalidOperationException error)
-        {
-            throw new RecordingException(error.Message);
-        }
+        return GdiScreen.CursorMonitor();
     }
 
     /// <summary>The moment ffmpeg has written its first bytes, which it does when the first frame arrives; at the wait limit it is just now.</summary>
@@ -161,9 +187,14 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
     }
 
     /// <summary>Ends the recording state when ffmpeg quits without a stop: the half-written file goes and <see cref="Failed"/> says why.</summary>
-    private async Task WatchAsync(FfmpegProcess recording, string raw)
+    private async Task WatchAsync(FfmpegProcess recording, string raw, WindowFramePump? pump)
     {
         await recording.ExitedAsync();
+        if (pump is { WindowClosed: true } && recording.ExitCode == 0)
+        {
+            return; // the window was closed: the file is finished, and the stop that follows squeezes it as usual
+        }
+
         if (Interlocked.CompareExchange(ref _recording, null, recording) != recording)
         {
             return; // StopAsync took the recording and reads the exit itself
@@ -172,6 +203,7 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
         RecordedAreaChanged?.Invoke(this, null);
         string reason = recording.EndedByItself().Message;
         recording.Dispose();
+        pump?.Dispose();
         DeleteQuietly(raw);
         await DiscardSoundAsync();
         Failed?.Invoke(this, reason);
@@ -197,9 +229,20 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
         string raw = _rawPath!;
         double seconds = _clock.Elapsed.TotalSeconds;
         RecordingSound? sound = _sound;
+        WindowFramePump? pump = Interlocked.Exchange(ref _pump, null);
+        (int width, int height) = pump is null ? (_target.Width, _target.Height) : (pump.Width, pump.Height);
         using (recording)
         {
-            await recording.RequestStopAsync();
+            if (pump is null)
+            {
+                await recording.RequestStopAsync();
+            }
+            else
+            {
+                await pump.StopAsync(); // closing ffmpeg's input is its end of file
+                pump.Dispose();
+            }
+
             Task soundStopped = sound?.StopAsync() ?? Task.CompletedTask; // an idle loopback takes seconds to notice the stop
             int exit = await recording.WaitAsync(TimeSpan.FromSeconds(_settings.StopTimeoutSeconds), cancellationToken);
             await soundStopped;
@@ -210,7 +253,7 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
         }
 
         IReadOnlyList<AudioTrack> tracks = sound?.Tracks ?? [];
-        VideoPlan plan = VideoBudget.Plan(seconds, _target.Width, _target.Height, _settings, includeAudio: tracks.Count > 0);
+        VideoPlan plan = VideoBudget.Plan(seconds, width, height, _settings, includeAudio: tracks.Count > 0);
         VideoEncoder encoder = VideoEncoder.From(_settings);
         string output = files.NewPath(encoder.Extension);
         EncodePass? study = encoder.IsTwoPass ? new EncodePass(1, Path.ChangeExtension(raw, null) + "-pass") : null;

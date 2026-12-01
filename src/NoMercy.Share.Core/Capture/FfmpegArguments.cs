@@ -22,6 +22,15 @@ public static class FfmpegArguments
     public static IReadOnlyList<string> Record(RecordingTarget target, int frameRate, string outputPath, bool flushEachPacket = false) =>
         [.. DesktopDuplication(target, frameRate), .. RecordOutput(outputPath, flushEachPacket)];
 
+    /// <summary>Records raw BGRA frames of a fixed size that the caller writes to ffmpeg's input, as a window recording does. The input ends at EOF, not at "q".</summary>
+    public static IReadOnlyList<string> RecordFromPipe(int width, int height, int frameRate, string outputPath, bool flushEachPacket = false) =>
+    [
+        "-hide_banner", "-loglevel", QuietLog, "-nostats",
+        "-f", "rawvideo", "-pix_fmt", "bgra", "-video_size", string.Create(CultureInfo.InvariantCulture, $"{width}x{height}"),
+        "-framerate", frameRate.ToString(CultureInfo.InvariantCulture), "-i", "pipe:0",
+        .. RecordOutput(outputPath, flushEachPacket)
+    ];
+
     /// <summary>One frame of the same input into nothing: it exits with 0 only where Desktop Duplication can start.</summary>
     public static IReadOnlyList<string> ProbeDesktopDuplication(RecordingTarget target, int frameRate) =>
         [.. DesktopDuplication(target, frameRate), "-frames:v", "1", "-f", "null", "-"];

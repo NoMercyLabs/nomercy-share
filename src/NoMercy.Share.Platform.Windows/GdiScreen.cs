@@ -60,6 +60,24 @@ internal sealed class Dib : IDisposable
         return bytes;
     }
 
+    /// <summary>Makes every pixel black, so what a smaller window leaves uncovered is not the picture of before.</summary>
+    public unsafe void Clear() => new Span<byte>((void*)_bits, Width * Height * ScreenFrame.BytesPerPixel).Clear();
+
+    /// <summary>Copies a rectangle of the bitmap, as opaque blue, green, red, alpha bytes, into <paramref name="destination"/>. The rectangle lies inside the bitmap.</summary>
+    public void CopyOpaque(int x, int y, int width, int height, byte[] destination)
+    {
+        int rowBytes = width * ScreenFrame.BytesPerPixel;
+        for (int row = 0; row < height; row++)
+        {
+            Marshal.Copy(_bits + (((y + row) * Width) + x) * ScreenFrame.BytesPerPixel, destination, row * rowBytes, rowBytes);
+        }
+
+        for (int alpha = 3; alpha < destination.Length; alpha += ScreenFrame.BytesPerPixel)
+        {
+            destination[alpha] = 255;
+        }
+    }
+
     public void Dispose()
     {
         if (_previous != 0)

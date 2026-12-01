@@ -93,6 +93,49 @@ internal static partial class NativeMethods
         public uint ClrImportant;
     }
 
+    /// <summary>CURSORINFO: whether the cursor shows, its handle and where it is on the screen.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct CursorInfo
+    {
+        public uint Size;
+        public uint Flags;
+        public nint Cursor;
+        public Point Position;
+    }
+
+    /// <summary>ICONINFO: the hotspot of a cursor and the two bitmaps Windows made for the query, which the caller deletes.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct IconInfo
+    {
+        public int IsIcon;
+        public uint HotspotX;
+        public uint HotspotY;
+        public nint Mask;
+        public nint Color;
+    }
+
+    /// <summary>CURSOR_SHOWING: the cursor is visible.</summary>
+    internal const uint CursorShowing = 1;
+
+    /// <summary>DI_NORMAL: draw the image and its mask.</summary>
+    internal const uint DrawIconNormal = 3;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool IsWindow(nint window);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetCursorInfo(ref CursorInfo info);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetIconInfo(nint icon, out IconInfo info);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool DrawIconEx(nint dc, int x, int y, nint icon, int width, int height, uint step, nint brush, uint flags);
+
     [LibraryImport("user32.dll")]
     internal static partial nint SetThreadDpiAwarenessContext(nint context);
 

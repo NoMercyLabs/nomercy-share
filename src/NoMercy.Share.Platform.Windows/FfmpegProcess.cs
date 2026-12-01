@@ -17,6 +17,11 @@ internal sealed class FfmpegProcess : IDisposable
 
     public bool HasExited => _process.HasExited;
 
+    public int ExitCode => _process.ExitCode;
+
+    /// <summary>ffmpeg's input as raw bytes, for frames piped in. Closing it ends the input like an end of file.</summary>
+    public Stream Input => _process.StandardInput.BaseStream;
+
     /// <summary>The last non-blank line ffmpeg wrote to its error output.</summary>
     public string LastLine => Volatile.Read(ref _lastLine);
 
