@@ -86,6 +86,18 @@ public sealed class FfmpegScreenRecorder(CaptureFiles files, IRegionSelector sel
             _recording = recording;
             // Raised before the watch starts, so the null of an early death cannot come first.
             RecordedAreaChanged?.Invoke(this, area);
+            if (pump is not null)
+            {
+                // The border follows the window as it is dragged; a minimized window has none.
+                pump.PlaceChanged += place =>
+                {
+                    if (_recording == recording)
+                    {
+                        RecordedAreaChanged?.Invoke(this, place);
+                    }
+                };
+            }
+
             _ = WatchAsync(recording, _rawPath, pump);
         }
         catch

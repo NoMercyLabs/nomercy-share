@@ -23,6 +23,7 @@ internal sealed class WindowFramePump : IDisposable
 
     private WindowFramePump(nint window, int frameRate, ScreenRect outer, ScreenRect visible)
     {
+        _place = visible;
         _window = window;
         _frameRate = frameRate;
         _outer = outer;
@@ -36,6 +37,11 @@ internal sealed class WindowFramePump : IDisposable
     public int Width { get; }
 
     public int Height { get; }
+
+    /// <summary>The window's visible frame each time it moves, in physical pixels; null while minimized. Raised on the pump's thread.</summary>
+    public event Action<ScreenRect?>? PlaceChanged;
+
+    private ScreenRect? _place;
 
     /// <summary>True when the output ended because the window was closed.</summary>
     public bool WindowClosed => _windowClosed;
@@ -92,6 +98,7 @@ internal sealed class WindowFramePump : IDisposable
                     continue;
                 }
 
+                ReportPlace();
                 Capture(dib, frame);
                 for (; written < due; written++) // a slow picture is shown again for the frames it was late for
                 {
@@ -106,6 +113,22 @@ internal sealed class WindowFramePump : IDisposable
         finally
         {
             output.Dispose();
+        }
+    }
+
+    private void ReportPlace()
+    {
+        ScreenRect? place = null;
+        if (!NativeMethods.IsIconic(_window))
+        {
+            ScreenRect outer = WindowFinder.OuterBounds(_window);
+            place = WindowFinder.VisibleBounds(_window, outer).Intersect(outer);
+        }
+
+        if (place != _place)
+        {
+            _place = place;
+            PlaceChanged?.Invoke(place);
         }
     }
 

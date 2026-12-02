@@ -60,6 +60,9 @@ internal sealed class FakeScreenRecorder : IScreenRecorder
     /// <summary>The rectangle a start reports as recorded.</summary>
     public ScreenRect Area { get; set; } = new(0, 0, 640, 480);
 
+    /// <summary>Reports a new recorded area, the way a dragged window does.</summary>
+    public void MoveArea(ScreenRect? area) => RecordedAreaChanged?.Invoke(this, area);
+
     /// <summary>Ends the recording the way a dying ffmpeg does: no stop call, only the events.</summary>
     public void Fail(string message)
     {

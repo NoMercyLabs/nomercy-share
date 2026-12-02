@@ -46,6 +46,26 @@ public sealed class RecordingBorderRenderTests
         Assert.False(second.IsVisible);
     });
 
+    [Fact]
+    public void TheBorderFollowsADraggedWindowAndHidesWhileItIsMinimized() => HeadlessApp.Run(() =>
+    {
+        FakeScreenRecorder recorder = new() { Area = new ScreenRect(100, 100, 400, 300) };
+        RecordingBorderPresenter presenter = new(recorder, () => [(Primary, 1.0)], new Exclusion(works: true), new PassThrough());
+        Start(recorder);
+        RecordingBorderWindow window = Assert.IsType<RecordingBorderWindow>(presenter.Window);
+        PixelPoint before = window.Position;
+
+        recorder.MoveArea(new ScreenRect(250, 180, 400, 300));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Same(window, presenter.Window); // moved, not rebuilt, so a drag does not flicker
+        Assert.Equal(new PixelPoint(before.X + 150, before.Y + 80), window.Position);
+
+        recorder.MoveArea(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(presenter.Window);
+    });
+
     // Windows refuses the exclusion on a window that already has the layered style that lets clicks through.
     [Fact]
     public void TheWindowIsKeptOutOfCapturesBeforeClicksAreLetThroughIt() => HeadlessApp.Run(() =>

@@ -79,6 +79,38 @@ public sealed class WindowFramePumpTests : IDisposable
         Assert.InRange(FrameCount(video), FrameRate * 0.4, FrameRate * 2);
     }
 
+    [RecordingFact]
+    public async Task AWindowDraggedMidRecordingReportsItsNewPlaceSoTheBorderCanFollow()
+    {
+        ScreenRect start = SpotOnScreen();
+        using SolidWindow target = new(start, Window.Red, Window.Green, Window.Blue, inFront: false);
+        await Task.Delay(400);
+        using WindowFramePump pump = OpenPump(target.Handle);
+        List<ScreenRect?> places = [];
+        pump.PlaceChanged += place => { lock (places) { places.Add(place); } };
+        pump.Begin(Stream.Null);
+
+        target.MoveTo(start.X + 150, start.Y + 90);
+        await Task.Delay(600);
+        await pump.StopAsync();
+
+        ScreenRect? last;
+        lock (places)
+        {
+            last = places.LastOrDefault();
+        }
+
+        ScreenRect moved;
+        using (DpiScope.PerMonitor())
+        {
+            ScreenRect outer = WindowFinder.OuterBounds(target.Handle);
+            moved = WindowFinder.VisibleBounds(target.Handle, outer).Intersect(outer);
+        }
+
+        Assert.NotNull(last);
+        Assert.Equal(moved, last);
+    }
+
     private static ScreenRect SpotOnScreen()
     {
         ScreenRect screen = Desktop.VirtualScreen();

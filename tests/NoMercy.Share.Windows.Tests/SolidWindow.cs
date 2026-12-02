@@ -10,6 +10,7 @@ internal sealed partial class SolidWindow : IDisposable
     private const uint NoActivate = 0x08000000;
     private const uint Topmost = 0x00000008;
     private const uint MinimizeCommand = 6;
+    private const uint NoSizeNoZOrderNoActivate = 0x0001 | 0x0004 | 0x0010;
     private const uint CloseMessage = 0x0010;
     private const uint RemoveMessage = 1;
 
@@ -30,6 +31,9 @@ internal sealed partial class SolidWindow : IDisposable
     public nint Handle { get; private set; }
 
     public void Minimize() => ShowWindow(Handle, MinimizeCommand);
+
+    /// <summary>The way a user drags it: same size, new place.</summary>
+    public void MoveTo(int x, int y) => SetWindowPos(Handle, 0, x, y, 0, 0, NoSizeNoZOrderNoActivate);
 
     /// <summary>The way a user closes it: the window is destroyed by its own thread.</summary>
     public void Close() => PostMessage(Handle, CloseMessage, 0, 0);
@@ -101,6 +105,10 @@ internal sealed partial class SolidWindow : IDisposable
 
     [LibraryImport("gdi32.dll")]
     private static partial nint CreateSolidBrush(uint color);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
 
     [LibraryImport("user32.dll", EntryPoint = "RegisterClassExW")]
     private static partial ushort RegisterClassEx(in WindowClass windowClass);
