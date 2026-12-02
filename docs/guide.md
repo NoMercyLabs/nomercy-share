@@ -21,7 +21,7 @@ How to use NoMercy Share, one task at a time. New here? Start with the [README](
 NoMercy Share starts hidden when you sign in to Windows, so its hotkeys always work. This begins after you have run it once.
 
 - **Show the bar:** press `Win+Shift+S` (this also starts a capture), or start the app again.
-- **Hide the bar:** click the cross, press Esc, or click in another program. The cross and Esc hide the bar even while it shows a message or a choice, or while a video is processed. It comes back when there is news. A running recording keeps the bar on screen. A click in another program hides an idle bar only.
+- **Hide the bar:** click the cross, press Esc, or click in another program. The cross and Esc hide the bar even while it shows a message or a choice, or while a video is processed. It comes back when there is news. A running recording keeps the bar on screen. A click in another program hides the bar only when no capture is going on; see [The bar](#the-bar).
 - **Quit the app:** open **Settings** and click **Quit NoMercy Share**.
 
 To stop it starting with Windows, set `Bar.StartAtSignIn` to `false` in the [settings file](settings-file.md). The change takes effect the next time the app starts.
@@ -40,9 +40,9 @@ From left to right: the handle, **Screenshot**, **Record the screen**, **Capture
 
 The bar opens in the mode you used last. In screenshot mode it also marks the last of the three you used.
 
-A click in another program hides the bar. It stays while a capture is going on: the area picker, a recording, the web page options, an upload, or a capture that waits for your choice.
+A click in another program hides the bar. It stays while a capture is going on: the area picker, a recording, the web page options or an upload. The box after a screenshot closes with it. The box after a recording stays, and the bar with it.
 
-Esc closes the recent links list if it is open. Otherwise it cancels the open area picker or web page options. A finished capture keeps its choice until you pick one or click **Done**. When nothing is waiting, Esc hides the bar.
+Esc closes the recent links list if it is open. Otherwise it cancels the open area picker or web page options. A finished capture keeps its box until you click **Copy link** or **Done**. When nothing is waiting, Esc hides the bar.
 
 The bar moves out of the way of screen edges when it grows.
 
@@ -52,17 +52,23 @@ The bar and its tooltips are left out of your screenshots and recordings, althou
 
 What happens depends on whether you have [set up sharing](#set-up-sharing).
 
-**Without sharing,** there is no **Copy image** or **Copy link** choice. A picture goes straight to your clipboard. For a video, the clipboard gets the location of the file on your PC. The bar says that no share host is set up yet.
+**Without sharing,** there is no **Copy link** choice. A picture goes straight to your clipboard. For a video, the clipboard gets the location of the file on your PC. The bar says that no share host is set up yet.
 
-**With sharing,** a second bar appears underneath. Nothing has been uploaded yet.
+**With sharing,** a box opens under the bar. Nothing has been uploaded yet.
 
-- **Copy image** puts the picture itself on the clipboard (pictures only).
+- After a screenshot or a web page capture, the box reads **Screenshot copied**. The picture is on your clipboard already.
+- After a recording, the box reads **Recording saved**. Nothing is on your clipboard yet.
+
+Then pick one:
+
 - **Copy link** uploads the file and puts the link on the clipboard.
-- **Done** closes the choice.
+- **Done** closes the box without a link.
 
-The bar then says what happened, for example "Link copied". If an upload fails, the choice stays open, the bar says why, and the file stays on your PC.
+A click outside the box also closes a screenshot's box. A recording's box stays until you pick.
 
-![The bar after a capture, with the notice "Link copied" under it.](images/bar-capture-done.png)
+After **Copy link**, the bar says "Uploading…" and then "Link copied". If an upload fails, the box stays open, the bar says why, and the file stays on your PC.
+
+![The bar with the box under it after a screenshot: the text Screenshot copied and the buttons Copy link and Done.](images/bar-capture-done.png)
 
 Captures are also saved on your PC, normally in a `NoMercy Share` folder inside your Pictures folder. You can change the folder in the [settings file](settings-file.md#capture). See also [When Windows blocks saving](#when-windows-blocks-saving).
 
@@ -95,7 +101,7 @@ Recording needs FFmpeg. If NoMercy Share finds none when you click **Start**, it
 1. Click **Record the screen**, or press `Shift+PrintScreen`.
 2. Pick what to record:
    - **Area** (picked at first): after **Start**, drag over part of the screen. Esc cancels.
-   - **Window**: the rectangle the window covers when you press **Start**. The recording does not follow the window if you move it.
+   - **Window**: one window. The video shows that window even when another window covers it. The video keeps the size the window had at the start. If you minimize the window, the video holds its last picture until you restore it. Closing the window ends the recording.
    - **Full screen**: the monitor your cursor is on.
 3. Turn **Microphone** and **Desktop audio** on or off.
 4. Click **Start**.
@@ -103,7 +109,7 @@ Recording needs FFmpeg. If NoMercy Share finds none when you click **Start**, it
 
 While you record:
 
-- A colored border shows what is being recorded. It is not in the video, and your clicks go straight through it. On Windows older than version 2004, only the sides outside the recorded rectangle show.
+- A colored border shows what is being recorded. It is not in the video, and your clicks go straight through it. On Windows older than version 2004, only the sides outside the recorded rectangle show. For a window, the border moves with the window when you drag it, and it hides while the window is minimized.
 - The bar shows a red dot and a timer.
 - You can still take screenshots: click **Screenshot** to bring its buttons back.
 
@@ -196,7 +202,7 @@ Click the gear. **Save** checks every field and applies your changes at once. **
 | General | What you change most: **Show bar in captures**, the default expiry (never, or 1, 7, 30 or 90 days), the two sound switches, and the largest video resolution and video file size. |
 | Sharing | Where uploads go. The endpoint and keys are hidden; the eye button shows them. |
 | Hotkeys | Click a field and press the keys you want. The cross turns a hotkey off. |
-| Recording | Frame rate, codec, encoder (your processor, or your graphics card when it passes a test) and speed. |
+| Recording | Frame rate, codec, encoder and speed. The encoder list always has **CPU**. It adds each **NVIDIA**, **Intel Quick Sync** or **AMD** encoder that passes a short test encode on this PC. |
 
 Your secret access key is stored in the Windows Credential Manager, not in a file. After saving, its box stays empty and shows "Saved". Leave it empty to keep the stored key.
 
