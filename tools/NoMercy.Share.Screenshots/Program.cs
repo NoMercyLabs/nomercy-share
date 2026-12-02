@@ -61,7 +61,7 @@ public static class Program
             now = now.AddSeconds(83);
             bar.RefreshElapsed();
         });
-        SaveReadmeBar(Path.Combine(folder, "bar-capture-done.png"), () => now, bar => bar.ShowMessage("Link copied"));
+        SaveReadmeBar(Path.Combine(folder, "bar-capture-done.png"), () => now, bar => bar.RunAsync(BarAction.Region).GetAwaiter().GetResult());
         BarAsk ask = new(Strings.Get("ask.folder", @"Z:\My Captures"), Strings.Get("ask.allow"), () => Task.CompletedTask, () => { }, Strings.Get("ask.notnow"));
         SaveReadmeBar(Path.Combine(folder, "bar-windows-protection.png"), () => now,
             bar => typeof(BarViewModel).GetProperty(nameof(BarViewModel.Ask))!.SetValue(bar, ask));
