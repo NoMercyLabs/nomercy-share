@@ -1,0 +1,9 @@
+{
+  "fingerprint": "d0d95f0c7a6922241a12fd0847f6f726aeee4dbbee56c7789b51a26e6afdffa9",
+  "metrics": {
+    "non_code_words": 863,
+    "table_rows": 10,
+    "first_numbered_step_after_words": 255
+  },
+  "warnings": []
+}

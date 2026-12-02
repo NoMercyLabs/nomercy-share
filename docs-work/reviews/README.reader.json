@@ -1,0 +1,65 @@
+{
+  "fingerprint": "6d01328608714489d04b6bbc78a06580a802d38ab8ca58767d774829ecdba190",
+  "verdict": "FAIL",
+  "answers": [
+    {
+      "question": 1,
+      "answer": "Yes. It is a Windows tool for sending a screenshot or a clip of your screen, or a web page. Start by downloading and running the installer. Then press Win+Shift+S to capture. To get a link, set up sharing first.",
+      "quote": [
+        "NoMercy Share puts a small bar on your Windows desktop for sending a screenshot or a clip of your screen, or a whole web page.",
+        "Download the installer (64-bit Windows)."
+      ]
+    },
+    {
+      "question": 2,
+      "answer": "You need Windows. For a link, you need a place to upload: a Discord channel webhook, or Cloudflare R2 or S3-compatible storage with a bucket, its public address and access keys. The page says how to fill in each field.",
+      "quote": [
+        "NoMercy Share is for Windows today.",
+        "To use Copy link, tell NoMercy Share where to upload.",
+        "A webhook address for the channel. This is a private web address that lets an app post there."
+      ]
+    },
+    {
+      "question": 3,
+      "answer": "Success for a screenshot: paste it and the picture appears. Success for a link: the box reads Screenshot copied, then Copy link uploads and copies the link. The two are different: the picture goes to the clipboard at once, the link needs an upload.",
+      "quote": [
+        "Paste it anywhere. The picture is already on your clipboard.",
+        "Click Copy link to upload it and copy its link."
+      ]
+    },
+    {
+      "question": 4,
+      "answer": "Win+Shift+S now opens NoMercy Share, not the Snipping Tool, while the app runs. Your screenshot stays on your PC unless you pick Copy link. Upload happens only then, except with the browser extension.",
+      "quote": [
+        "While NoMercy Share runs, that key opens NoMercy Share instead.",
+        "What you capture in the app is uploaded only when you pick Copy link."
+      ]
+    },
+    {
+      "question": 5,
+      "answer": "Obstacle 1: The opening tells you to pick Copy link, but sharing must be set up first, and that setup is explained later, under Get links. Cost: the reader tries Copy link, finds nothing to upload to, and does not know why. Obstacle 2: The app starts with Windows after its first run, but the install steps do not say so. It is stated only under Good to know. Cost: the reader learns of autostart after install. Obstacle 3: Captures are saved to Pictures only normally, which is vague. Cost: the reader cannot tell whether a screenshot stays on the PC.",
+      "quote": [
+        "Capture what you want. Pick Copy link. Paste the link into your chat.",
+        "After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work.",
+        "Captures are normally also saved in a NoMercy Share folder in your Pictures."
+      ]
+    },
+    {
+      "question": 6,
+      "answer": "Obstacle: The bullets run together. The text reads 'covers it.- Capture a whole web page', so a listener hears two features as one. Also, 'the cross' names a button that the page never shows as a label, and 'the S3 protocol' is jargon the page does not explain. Cost: the reader must guess what the cross is and whether their storage counts. Also, the rule that anyone with a link can open it is said twice, in What you can do and Your privacy. Cost: a little extra reading.",
+      "quote": [
+        "The video shows that window even when another window covers it.- Capture a whole web page",
+        "The cross only hides the bar.",
+        "anyone who has the link can open it"
+      ]
+    }
+  ],
+  "findings": [
+    "Voice rule 'A consequence comes before the action it belongs to' (docs-work/voice.md:10) is broken. The autostart fact comes after the install step. Quote: 'After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work.' Cost: the reader learns the app starts with Windows only after installing it.",
+    "Voice rule 'A consequence comes before the action it belongs to' (docs-work/voice.md:10) is broken on the opening. 'Pick Copy link' is told before the setup it needs. Quote: 'Capture what you want. Pick Copy link. Paste the link into your chat.' Cost: the reader tries Copy link before any upload place exists.",
+    "Repeats what the page before already taught. The privacy rule is said again under Your privacy. Quote: 'anyone who has the link can open it'. It already appears under What you can do: 'Anyone who has a link can open it, so check your capture for private details first.' Cost: the reader reads the same warning twice.",
+    "Repeats what the page before already taught. The Snipping Tool key is explained under Your first screenshot, then again under Good to know. Quote: 'It takes over the Snipping Tool key.' Cost: the reader reads the same fact twice."
+  ],
+  "warnings_released": true,
+  "warning_review": []
+}

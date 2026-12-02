@@ -1,0 +1,9 @@
+# Toolchain answers (C#, .NET 10, Avalonia)
+
+1. Reachability: a type is public by the `public` keyword; one internal seam is exposed to tests by InternalsVisibleTo in src/NoMercy.Share.Platform.Windows/NoMercy.Share.Platform.Windows.csproj:11. For this README the reachable surface is what a person sees: bar buttons (src/NoMercy.Share.App/Bar/BarWindow.axaml), Settings (SettingsWindow.axaml), hotkeys, and user-facing strings in src/NoMercy.Share.Core/Strings.resx.
+2. Defaults: C# property initializers and record defaults in src/NoMercy.Share.Core/Settings/*, then the settings file the user saves (read through SettingsFile), then the Settings window which writes it. The saved file wins over a code default.
+3. Tests: projects under tests/ (NoMercy.Share.*.Tests); not under src. CI skips S3Mock tests without Docker and desktop-capture tests without an interactive desktop (.github/workflows/ci.yml).
+4. Doc comments: `///` summaries, compiled to an XML doc file (Directory.Build.props GenerateDocumentationFile) with CS15xx warnings off, so nothing checks comment text. A comment is a claim, not evidence.
+5. Format: `dotnet format NoMercy.Share.sln --verify-no-changes` (ci.yml); .editorconfig at the root. Markdown has no formatter.
+6. Cheapest proof: `dotnet build NoMercy.Share.sln -c Release`; one test project `dotnet test tests/<project> -c Release`; for pictures `dotnet run --project tools/NoMercy.Share.Screenshots -- <folder>` (run once this session: exit 0, 3 README bar pictures byte-identical to docs/images).
+7. Drift already found: the screenshot tool labels the capture-done bar "Link copied" (tools/NoMercy.Share.Screenshots/Program.cs:64) while the README says a screenshot offers Copy image, which commit 5746c1c removed. The README was last rewritten in 56f3f92, before commits d4745bd, 5746c1c, 5105ff8 and fb4e257.

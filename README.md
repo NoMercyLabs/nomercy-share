@@ -2,43 +2,45 @@
 
 **Show someone what is on your screen, in a few seconds.**
 
-You want to send a friend that error message, a clip of a bug, or a whole web page. NoMercy Share puts a small bar on your Windows desktop for exactly that. Take the screenshot or record the clip, pick **Copy link**, and paste it into your chat.
+NoMercy Share puts a small bar on your Windows desktop for sending a screenshot or a clip of your screen, or a whole web page. Capture what you want. Pick **Copy link**. Paste the link into your chat.
 
 ![The NoMercy Share bar: screenshot, record and web page buttons, then area, window and full screen, then recent links, settings and close.](docs/images/bar.png)
 
-Your links live in a place **you** choose: a Discord channel, or your own online file storage (Cloudflare R2 or any S3-compatible service). In the app, nothing is uploaded until you ask for a link. The optional browser extension works differently: it [uploads at once](#your-privacy).
+Your links live in a place **you** choose: a Discord channel, or your own online file storage (Cloudflare R2 or any S3-compatible service). Nothing is uploaded until you ask for a link (the browser extension is [the exception](#your-privacy)).
 
 ## What you can do
 
-- **Take a screenshot** of an area, a window or your full screen.
-- **Record your screen**, with your microphone and the sound of your PC if you want them. The video is compressed to fit your size limit, and the app tells you if it is still too big.
-- **Capture a whole web page**, even the part you would have to scroll to, at phone, tablet or desktop width.
-- **Paste or share.** Copy the picture itself, or copy a link to it.
-- **Stay in control.** Find or delete your recent links from the bar. With your own storage, you can also make links expire.
-- **Replace the Snipping Tool.** `Win+Shift+S` opens the bar and starts what you did last.
+- Take a screenshot of your full screen, or of any area or window you pick. It goes on your clipboard at once.
+- Record your screen, with your microphone and the sound of your PC if you want them. Recording needs FFmpeg. If you do not have it, the app offers to download it when you start. The video is compressed to fit your size limit (Discord takes up to 10 MB by default), and the app tells you if it is still too big.
+- Record one window. The video shows that window even when another window covers it.- Capture a whole web page, even the part you would have to scroll to, at phone, tablet or desktop width. It needs Edge or Chrome and opens pages signed out. To capture what you see while signed in, use the [browser extension](docs/browser-extension.md).
+- Share a link. Anyone who has a link can open it, so check your capture for private details first. Once you have [set up where to upload](#get-links), pick **Copy link** after a capture and paste the link.
+- Stay in control. Find or delete your recent links from the bar. With your own storage, you can also make links expire.
 
 ## Get started
 
-NoMercy Share is for **Windows** today. It is built so that Linux and macOS support can be added, but neither exists yet.
+NoMercy Share is for **Windows** today.
+
+The installer is not code-signed, so Windows may warn you that it does not know the publisher. If it does, choose **More info**, then **Run anyway**.
 
 1. Download **[the installer](https://github.com/NoMercyLabs/nomercy-share/releases/latest/download/NoMercyShare-win-Setup.exe)** (64-bit Windows).
-2. Run it. It installs for your Windows account only, adds a shortcut and opens the bar.
+2. Run it.
 
-You do not need to install anything else. The app **updates itself**: it downloads a new version in the background and installs it the next time it starts. You can also restart from the question under the bar to get it at once.
+The app **updates itself**: it checks for a new version when it starts and from time to time. A new version installs the next time the app starts. To get it at once, click **Restart** in the question under the bar.
 
-The installer is not code-signed, so Windows may warn you that it does not know the publisher. To run it, choose **More info**, then **Run anyway**. To remove the app, use **Installed apps** in Windows Settings. Your captures and settings stay.
-
-To build it yourself, see [Development](docs/development.md).
+To remove the app, use **Installed apps** in Windows Settings. Your captures and settings stay.
 
 ### Your first screenshot
 
+`Win+Shift+S` normally opens the Windows Snipping Tool. While NoMercy Share runs, that key opens NoMercy Share instead. To give it back, see [Good to know](#good-to-know).
+
 1. With the app running, press `Win+Shift+S`. The screen freezes and dims.
 2. Drag over what you want to show.
-3. Let go, then paste it anywhere. The picture is already on your clipboard.
+3. Let go.
+4. Paste it anywhere. The picture is already on your clipboard.
 
-That works right away, with no account and no setup. Captures are normally also saved in a `NoMercy Share` folder in your Pictures. Once you set up links, the app asks after each capture: **Copy image** or **Copy link** for a screenshot, **Copy link** for a video.
+That works right away, with no account and no setup. Captures are normally also saved in a `NoMercy Share` folder in your Pictures.
 
-![The region picker: the screen is dimmed around a selected rectangle, with its size shown under it.](docs/images/region-capture.png)
+![The area picker: the screen is dimmed around a selected rectangle, with its size, 580 × 340, shown under it.](docs/images/region-capture.png)
 
 ### Get links
 
@@ -46,22 +48,26 @@ To use **Copy link**, tell NoMercy Share where to upload. Open **Settings** (the
 
 | Where | Good for | You need |
 | --- | --- | --- |
-| **Discord** | The quickest start | A channel's webhook address (Discord creates it in the channel's settings). Files are limited to 10 MB by default: recordings are compressed to fit, but a larger screenshot is not sent. |
-| **Cloudflare R2** or **S3-compatible** | Links on your own storage, with expiry | A storage "bucket" that is reachable on a public web address, plus its endpoint, region and access keys. |
+| **Discord** | The quickest start | A webhook address for the channel. This is a private web address that lets an app post there. You make one in the channel's settings. Discord takes files up to 10 MB by default. Recordings are compressed to fit. A larger screenshot is not sent, so choose a smaller area or use your own storage. |
+| **Cloudflare R2** or **S3-compatible** (any storage service that speaks the S3 protocol) | Links on your own storage, with expiry | A storage "bucket" (a top-level folder on the service) with a public web address, and its access keys. |
 
-[Set up sharing](docs/guide.md#set-up-sharing) lists what to fill in.
+To fill in each field, follow [Set up sharing](docs/guide.md#set-up-sharing).
+
+Once sharing is set up, a box opens under the bar after each screenshot. It reads **Screenshot copied**, because the picture is on your clipboard already. Click **Copy link** to upload it and copy its link. Click **Done**, or anywhere outside the box, to close it without a link.
+
+![The bar with the box under it after a screenshot: the text Screenshot copied and the buttons Copy link and Done.](docs/images/bar-capture-done.png)
+
+After a recording, the box reads **Recording saved**, with **Copy link** and **Done**. It stays open until you click one of them.
 
 ### Good to know
 
-- **It keeps running.** After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work. The cross only hides the bar. To quit, open **Settings** and click **Quit NoMercy Share**. You can [turn off the start with Windows](docs/guide.md#open-hide-and-quit).- **`Win+Shift+S` is taken over.** If you want the Snipping Tool back, turn that hotkey off in Settings.
-- **Recording needs FFmpeg.** If you do not have it when you click **Start**, the app offers to download it for you.
-- **Web page capture needs Edge or Chrome.** Windows ships with Edge. Pages open signed out; to capture what you see while signed in, use the [browser extension](docs/browser-extension.md).
+- **It keeps running.** After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work. The cross only hides the bar. To quit, open **Settings** and click **Quit NoMercy Share**. You can [turn off the start with Windows](docs/guide.md#open-hide-and-quit).
+- **It takes over the Snipping Tool key.** `Win+Shift+S` normally opens the Windows Snipping Tool. To give it back, open **Settings**, then **Hotkeys**, and click **Turn off** next to that hotkey.
 
 ## Your privacy
 
 - What you capture in the app is uploaded only when you pick **Copy link**. The [browser extension](docs/browser-extension.md) is the exception: if sharing is set up, what you capture with it is uploaded at once.
 - A link has a random name that is very hard to guess, but **anyone who has the link can open it**. Check your capture for private details before you send it.
-- Your secret access key is kept in the Windows Credential Manager, not in a settings file.
 
 ## Learn more
 
@@ -71,9 +77,3 @@ To use **Copy link**, tell NoMercy Share where to upload. Open **Settings** (the
 | Capture from your browser | [Browser extension](docs/browser-extension.md) |
 | Set up your storage and expiry | [Storage hosts](docs/storage-hosts.md) |
 | Change advanced options | [Settings file](docs/settings-file.md) |
-| Show your links on a tidy web page (optional, R2 only) | [Share page host](host/README.md) |
-| Build or change the app | [Development](docs/development.md) |
-
-## License
-
-[MIT](LICENSE), NoMercy Labs.
