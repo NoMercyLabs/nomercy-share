@@ -12,7 +12,9 @@ Your links live in a place **you** choose: a Discord channel, or your own online
 
 - Take a screenshot of your full screen, or of any area or window you pick. It goes on your clipboard at once.
 - Record your screen, with your microphone and the sound of your PC if you want them. Recording needs FFmpeg. If you do not have it, the app offers to download it when you start. The video is compressed to fit your size limit (Discord takes up to 10 MB by default), and the app tells you if it is still too big.
-- Record one window. The video shows that window even when another window covers it.- Capture a whole web page, even the part you would have to scroll to, at phone, tablet or desktop width. It needs Edge or Chrome and opens pages signed out. To capture what you see while signed in, use the [browser extension](docs/browser-extension.md).
+- Record one window. The video shows that window even when another window covers it, and the border moves with the window when you drag it.
+- Record with your graphics card. **Settings**, then **Recording**, lists each NVIDIA, Intel or AMD encoder that works on your PC, next to the CPU.
+- Capture a whole web page, even the part you would have to scroll to, at phone, tablet or desktop width. It needs Edge or Chrome and opens pages signed out. To capture what you see while signed in, use the [browser extension](docs/browser-extension.md).
 - Share a link. Anyone who has a link can open it, so check your capture for private details first. Once you have [set up where to upload](#get-links), pick **Copy link** after a capture and paste the link.
 - Stay in control. Find or delete your recent links from the bar. With your own storage, you can also make links expire.
 
