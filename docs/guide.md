@@ -101,7 +101,7 @@ Recording needs FFmpeg. If NoMercy Share finds none when you click **Start**, it
 1. Click **Record the screen**, or press `Shift+PrintScreen`.
 2. Pick what to record:
    - **Area** (picked at first): after **Start**, drag over part of the screen. Esc cancels.
-   - **Window**: one window. The video shows that window even when another window covers it. The video keeps the size the window had at the start. If you minimize the window, the video holds its last picture until you restore it. Closing the window ends the recording.
+   - **Window**: one window. The video shows that window even when another window covers it. The video keeps the size the window had at the start. If you minimize the window, the video holds its last picture until you restore it. If you close the window, the video ends there; press stop as usual to finish it.
    - **Full screen**: the monitor your cursor is on.
 3. Turn **Microphone** and **Desktop audio** on or off.
 4. Click **Start**.
