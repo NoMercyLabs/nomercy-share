@@ -98,8 +98,16 @@ public partial class BarWindow : Window
     public bool HideForCapture()
     {
         bool shown = IsVisible;
-        Hide();
+        HideBar();
         return shown;
+    }
+
+    // Windows draws a black box in captures when a window hidden while excluded is shown again, so the hidden bar drops its exclusion.
+    // Only after the hide, or a capture could see the bar; Opened sets the exclusion again.
+    private void HideBar()
+    {
+        Hide();
+        _exclusion?.Include(TryGetPlatformHandle()?.Handle ?? 0);
     }
 
     /// <summary>Puts a wanted bar back on top of an open area picker, so another choice can be clicked. A hidden bar stays hidden.</summary>
@@ -140,7 +148,7 @@ public partial class BarWindow : Window
         }
         else if (!needed && IsVisible)
         {
-            Hide();
+            HideBar();
         }
     }
 
@@ -351,7 +359,8 @@ public partial class BarWindow : Window
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(BarViewModel.IsBarExcludedFromCaptures))
+        // A hidden bar gets the new choice when it opens.
+        if (e.PropertyName == nameof(BarViewModel.IsBarExcludedFromCaptures) && IsVisible)
         {
             foreach (TopLevel window in (TopLevel[])[this, .. _popups])
             {

@@ -56,6 +56,44 @@ public sealed class BarCaptureExclusionTests
         }
     });
 
+    /// <summary>Windows draws a black box in captures when a window that was hidden while excluded is shown and excluded again.</summary>
+    [Fact]
+    public void AHiddenBarDropsItsExclusionAndGetsItBackWhenItShows() => HeadlessApp.Run(() =>
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"share-exclusion-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            LiveSettings live = new(new ShareSettings());
+            BarViewModel bar = new(
+                new CaptureFlow(new FakeScreenCapture(), new FakeCaptureHost(), new CaptureSettings { HideDelayMilliseconds = 0 }),
+                new ShareFlow(new FakeUploader(), new FakeClipboard(), new ExpirySettings(), new ClipboardSettings()),
+                live: live);
+            Exclusion calls = new();
+            BarWindow window = new(bar, new BarPositionStore(new SettingsFile(Path.Combine(root, "settings.json"))), new BarSettings(), calls);
+            calls.IsShown = () => window.IsVisible;
+            foreach (Action hide in (Action[])[window.Dismiss, () => window.HideForCapture()])
+            {
+                window.Summon();
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal("exclude", calls.Calls[^1]);
+
+                hide();
+                live.Replace(new ShareSettings { Bar = new BarSettings { ShowInCaptures = true } });
+                live.Replace(new ShareSettings());
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal("include", calls.Calls[^1]);
+            }
+
+            Assert.False(calls.IncludedWhileShown, "the bar was let into captures while it was still on screen");
+            window.Quit();
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    });
+
     private static void Pump(Task task)
     {
         Dispatcher.UIThread.RunJobs();
@@ -68,7 +106,15 @@ public sealed class BarCaptureExclusionTests
 
         public bool Exclude(nint window) => Add("exclude");
 
-        public bool Include(nint window) => Add("include");
+        public Func<bool> IsShown { get; set; } = () => false;
+
+        public bool IncludedWhileShown { get; private set; }
+
+        public bool Include(nint window)
+        {
+            IncludedWhileShown |= IsShown();
+            return Add("include");
+        }
 
         private bool Add(string call)
         {
