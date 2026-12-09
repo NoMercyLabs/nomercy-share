@@ -1,15 +1,15 @@
-/* The app bar's dark look (Theme/ShareLook.Dark.axaml on the NM tokens): grey surface and icons, the accent only for focus. */
+/* The app bar's dark look (Theme/ShareLook.Dark.axaml on the NM tokens): grey surface, icons and ring. */
 :root {
   color-scheme: dark;
   --surface: #161616;
-  --ring: rgb(255 255 255 / 25%);
   --hover: rgb(255 255 255 / 12%);
   --pressed: rgb(255 255 255 / 20%);
   --text: #ededed;
   --text-secondary: #888888;
-  --accent: #0bd8b6;
+  --ring: rgb(255 255 255 / 25%);
   --error: #ec5d5e;
-  --radius: 8px;
+  /* Nm-Radius-Xl: the rows of the app's recent links list. */
+  --radius: 12px;
 }
 
 * {
@@ -28,8 +28,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--ring);
+  padding: 6px;
 }
 
 .actions {
@@ -72,9 +71,9 @@ button:active:not(:disabled) {
   background: var(--pressed);
 }
 
-/* The ring is a border, as on the bar, so focus never moves the text. */
+/* The browser focuses the first button on open, so the ring stays grey; a border, so focus never moves the text. */
 button:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ring);
   outline: none;
 }
 
