@@ -22,6 +22,22 @@ export interface Scroll {
   y: number;
 }
 
+/** The visible part of the page, as Page.getLayoutMetrics gives it in cssLayoutViewport. */
+export interface LayoutViewport {
+  pageX: number;
+  pageY: number;
+  clientWidth: number;
+  clientHeight: number;
+}
+
+/** True when the clip leaves the visible part. Only then may the browser resize the page to reach it. */
+export function reachesBeyondViewport(clip: Clip, viewport: LayoutViewport): boolean {
+  return clip.x < viewport.pageX ||
+    clip.y < viewport.pageY ||
+    clip.x + clip.width > viewport.pageX + viewport.clientWidth ||
+    clip.y + clip.height > viewport.pageY + viewport.clientHeight;
+}
+
 /** The whole page from its top-left corner, cut at the height cap. */
 export function fullPageClip(
   content: { width: number; height: number },

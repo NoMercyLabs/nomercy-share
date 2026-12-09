@@ -1,6 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_FULL_PAGE_HEIGHT } from '../src/config';
-import { elementClip, fullPageClip } from '../src/clip';
+import { elementClip, fullPageClip, reachesBeyondViewport, type Clip } from '../src/clip';
+
+// Going beyond the viewport resizes the page, and a web app can reload its content on that resize.
+describe('reachesBeyondViewport', () => {
+  const viewport = {
+    pageX: 0,
+    pageY: 0,
+    clientWidth: 2048,
+    clientHeight: 1163,
+  };
+  const clip = (y: number, height: number): Clip => ({
+    x: 10,
+    y,
+    width: 300,
+    height,
+    scale: 1,
+  });
+
+  it('is false for a page that fits on screen, so the page is not resized', () => {
+    expect(reachesBeyondViewport(clip(0, 1163), viewport)).toBe(false);
+  });
+
+  it('is true for a page taller than the screen', () => {
+    expect(reachesBeyondViewport(clip(0, 3000), viewport)).toBe(true);
+  });
+
+  it('measures an element against the scrolled viewport', () => {
+    const scrolled = {
+      ...viewport,
+      pageY: 2000,
+    };
+
+    expect(reachesBeyondViewport(clip(2100, 200), scrolled)).toBe(false);
+    expect(reachesBeyondViewport(clip(1900, 200), scrolled)).toBe(true);
+  });
+});
 
 describe('fullPageClip', () => {
   it('covers the whole content size when it is under the cap', () => {
