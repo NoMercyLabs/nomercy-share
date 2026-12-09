@@ -22,6 +22,6 @@ Browser pages, the extension stores and local files are refused.
 
 ## Permissions
 
-The extension asks for `activeTab`, `scripting`, `nativeMessaging`, `debugger`, `clipboardWrite` and `contextMenus`, and for no host access. Full page and Pick element attach the browser debugger to the tab for the capture only, so the browser shows its "started debugging" bar for a moment.
+The extension asks for `activeTab`, `scripting`, `nativeMessaging`, `debugger`, `clipboardWrite` and `contextMenus`, and for no host access. Pick element, and Full page on a page taller than the window, attach the browser debugger to the tab for the capture only, so the browser shows its "started debugging" bar for a moment.
 
 The key in `extension/manifest-key.txt` fixes the extension id (`pffggmajnklhkjjgldpojacknecfkmlc`) that the app lists in the native host manifest.
