@@ -62,10 +62,11 @@ describe('manifest', () => {
     expect(field('content_scripts')).toBeUndefined();
   });
 
-  it('is a Manifest V3 extension named NoMercy Share with a popup', () => {
+  // A browser popup is a square, solid box; the panel is drawn on the page so it can look like the app.
+  it('is a Manifest V3 extension named NoMercy Share whose button opens the panel on the page', () => {
     expect(field('manifest_version')).toBe(3);
     expect(field('name')).toBe('NoMercy Share');
-    expect(field('action')).toMatchObject({ default_popup: 'popup.html' });
+    expect(field('action')).not.toHaveProperty('default_popup');
   });
 });
 

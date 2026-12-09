@@ -33,7 +33,7 @@ async function sendToApp(
   }
 }
 
-/** The popup closes the moment the user clicks the page, so a picked element puts the link on the clipboard from the page itself. */
+/** The link goes on the clipboard from the page itself, which has the focus after a click on the panel. */
 async function copyFromPage(tabId: number, link: string): Promise<ShareOutcome> {
   const [injection] = await chrome.scripting.executeScript({
     target: { tabId },
@@ -82,7 +82,8 @@ export async function share(mode: ShareMode, tabId: number): Promise<ShareResult
 
     const outcome = await sendToApp(pngBase64, tab.url, mode);
 
-    return mode === 'element' && outcome.kind === 'link'
+    // The panel on the page started the share, so the page has the focus the clipboard needs, in every mode.
+    return outcome.kind === 'link'
       ? await copyFromPage(tabId, outcome.link)
       : outcome;
   } catch (error) {

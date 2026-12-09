@@ -145,7 +145,9 @@ To capture a page as *you* see it, signed in, use the browser extension for Edge
 
 With sharing set up, an extension capture is **uploaded at once**, without asking. Without sharing it is only saved on your PC.
 
-![The extension popup with three buttons: Full page, Visible area and Pick element.](images/extension-popup.png)
+![The NoMercy Share panel at the top right of a page, with Full page, Visible area and Pick element.](images/extension-popup.png)
+
+Click the extension's button to open the panel at the top right of the page. Escape or a click outside closes it. After a capture a short note there says how it went.
 
 - **Full page** captures the whole page, up to a height of 16,384 CSS pixels.
 - **Visible area** captures what is on screen.

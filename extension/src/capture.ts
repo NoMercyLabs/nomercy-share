@@ -9,7 +9,7 @@ import {
 } from './clip';
 import { DEBUGGER_BAR_SETTLE_MS, DEBUGGER_PROTOCOL } from './config';
 import { dataUrlToBase64 } from './dataUrl';
-import { cancelPick, pickElement, type PickedElement } from './picker';
+import { pickElement, type PickedElement } from './picker';
 import { STRINGS } from './strings';
 
 interface LayoutMetrics {
@@ -120,9 +120,4 @@ export async function pickOnPage(tabId: number): Promise<PickedElement | null> {
   const [injection] = await chrome.scripting.executeScript({ target, func: pickElement });
 
   return injection?.result ?? null;
-}
-
-/** Closes the picker on the page, so its pick answers null. */
-export async function cancelPickOnPage(tabId: number): Promise<void> {
-  await chrome.scripting.executeScript({ target: { tabId }, func: cancelPick });
 }

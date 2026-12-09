@@ -8,7 +8,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 await build({
-  entryPoints: ['src/background.ts', 'src/popup.ts'],
+  entryPoints: ['src/background.ts'],
   outdir: out,
   bundle: true,
   format: 'esm',
@@ -16,7 +16,7 @@ await build({
   logLevel: 'info',
 });
 
-for (const file of ['manifest.json', 'popup.html', 'popup.css']) {
+for (const file of ['manifest.json']) {
   copyFileSync(file, `${out}/${file}`);
 }
 

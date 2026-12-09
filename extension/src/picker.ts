@@ -10,7 +10,7 @@ export interface PickedElement extends ViewportRect {
 /**
  * Runs inside the page (chrome.scripting serializes it), so it may use nothing from this module. It draws one overlay
  * element with a shadow root, follows the hovered element, and answers with the clicked one, or null on Escape or on
- * the cancel event (see cancelPick). A picker still open from an earlier pick closes first. The overlay and every
+ * the cancel event. A picker still open from an earlier pick closes first. The overlay and every
  * listener are gone before it answers.
  */
 export function pickElement(): Promise<PickedElement | null> {
@@ -121,12 +121,7 @@ export function pickElement(): Promise<PickedElement | null> {
   });
 }
 
-/** Runs inside the page: closes an open picker, which then answers null. The event name matches the one in pickElement. */
-export function cancelPick(): void {
-  window.dispatchEvent(new Event('nomercy-share:cancel-pick'));
-}
-
-/** Runs inside the page: puts text on the clipboard when the popup that would do it has closed. */
+/** Runs inside the page: puts the link on the clipboard; the page has the focus after a click on the panel. */
 export async function copyInPage(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

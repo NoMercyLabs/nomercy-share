@@ -1,7 +1,9 @@
-import { cancelPickOnPage } from './capture';
+import { ICONS, MARK_PATHS } from './icons';
 import { isShareMode, SHARE_MODES, type ShareMode } from './modes';
+import { showNotice, showPanel } from './panel';
 import { share, type ShareResult } from './share';
 import { STRINGS } from './strings';
+import { refusalFor } from './urls';
 
 const MENU_PREFIX = 'share-';
 
@@ -11,13 +13,13 @@ const MENU_TITLES = {
   element: STRINGS.element,
 } as const satisfies Record<ShareMode, string>;
 
-/** Shows a result on the toolbar button, for a share started where no popup is open to show it. */
+/** Shows a result on the toolbar button, where the page cannot show the note (the right-click menu, refused pages). */
 async function announce(tabId: number, result: ShareResult): Promise<void> {
   const failed = result.kind === 'error';
 
   await chrome.action.setBadgeBackgroundColor({ tabId, color: failed
-    ? '#FF9592'
-    : '#0BD8B6' });
+    ? '#EC5D5E'
+    : '#3A3A3A' });
 
   await chrome.action.setBadgeText({ tabId, text: failed
     ? '!'
@@ -26,54 +28,75 @@ async function announce(tabId: number, result: ShareResult): Promise<void> {
   await chrome.action.setTitle({ tabId, title: result.text });
 }
 
-interface ShareRequest {
-  mode: ShareMode;
-  tabId: number;
-}
+const NOTICE_MS = 4000;
 
-/** What the popup sends; the browser hands messages over untyped, so every field may be missing. */
-interface ShareMessage {
-  type?: string;
-  mode?: string;
-  tabId?: number;
-}
+/** Shows the result in the page, in the panel's look; where the page refuses scripts, the toolbar button carries it. */
+const TONES = {
+  error: 'error',
+  cancelled: 'info',
+  link: 'done',
+  local: 'done',
+} as const satisfies Record<ShareResult['kind'], 'error' | 'info' | 'done'>;
 
-function readRequest(message: ShareMessage | null | undefined): ShareRequest | null {
-  if (message?.type !== 'share' || typeof message.tabId !== 'number' || !isShareMode(message.mode)) {
-    return null;
-  }
+async function report(tabId: number, result: ShareResult): Promise<void> {
+  const tone = TONES[result.kind];
 
-  return { mode: message.mode, tabId: message.tabId };
-}
-
-type Incoming = ShareMessage | null | undefined;
-
-chrome.runtime.onMessage.addListener((message: Incoming, _sender, sendResponse) => {
-  // Escape in the popup goes to the popup, not the page, so the popup asks for the picker to close.
-  if (message?.type === 'cancel-pick' && typeof message.tabId === 'number') {
-    void cancelPickOnPage(message.tabId).finally(() => {
-      sendResponse(true);
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      func: showNotice,
+      args: [result.text, tone, NOTICE_MS],
     });
+  } catch {
+    await announce(tabId, result);
+  }
+}
 
-    return true;
+// The toolbar button opens the app's panel on the page itself: a browser popup is a square, solid box.
+chrome.action.onClicked.addListener((tab) => {
+  const tabId = tab.id;
+
+  if (tabId === undefined) {
+    return;
   }
 
-  const request = readRequest(message);
+  void (async () => {
+    const refusal = refusalFor(tab.url);
 
-  if (request === null) {
-    return false;
-  }
+    if (refusal !== null) {
+      await announce(tabId, { kind: 'error', text: refusal });
 
-  void share(request.mode, request.tabId).then(async (result) => {
-    sendResponse(result);
-
-    // The popup closes when the page is clicked to pick an element, so the toolbar button carries the result.
-    if (request.mode === 'element') {
-      await announce(request.tabId, result);
+      return;
     }
-  });
 
-  return true;
+    const choices = SHARE_MODES.map((mode) => ({
+      mode,
+      label: MENU_TITLES[mode],
+      path: ICONS[mode],
+    }));
+    const content = {
+      brand: STRINGS.group,
+      markPaths: MARK_PATHS,
+      choices,
+    };
+    const [injection] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: showPanel,
+      args: [content],
+    });
+    const mode = injection?.result;
+
+    if (!isShareMode(mode)) {
+      return;
+    }
+
+    await report(tabId, await share(mode, tabId));
+  })().catch((error: Error) => announce(tabId, {
+    kind: 'error',
+    text: error instanceof Error
+      ? error.message
+      : String(error),
+  }));
 });
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -97,5 +120,5 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
   const tabId = tab.id;
 
-  void share(mode, tabId).then((result) => announce(tabId, result));
+  void share(mode, tabId).then((result) => report(tabId, result));
 });
