@@ -8,8 +8,8 @@
   --text-secondary: #888888;
   --ring: rgb(255 255 255 / 25%);
   --error: #ec5d5e;
-  /* Nm-Radius-Xl: the rows of the app's recent links list. */
-  --radius: 12px;
+  /* Nm-Space-9: the size of a round button on the bar. */
+  --button: 36px;
 }
 
 * {
@@ -18,7 +18,7 @@
 
 body {
   margin: 0;
-  width: 280px;
+  width: max-content;
   background: var(--surface);
   color: var(--text);
   font: 14px/1.4 system-ui, 'Segoe UI', sans-serif;
@@ -27,30 +27,26 @@ body {
 main {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 6px;
+  gap: 4px;
+  padding: 4px;
 }
 
+/* One row of round icon buttons, as on the bar; each name is its tooltip. */
 .actions {
   display: flex;
-  flex-direction: column;
   gap: 2px;
 }
 
 button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  width: var(--button);
+  height: var(--button);
+  padding: 0;
   border: 2px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: transparent;
   color: var(--text);
-  font: inherit;
-  font-weight: 500;
-  text-align: left;
   cursor: pointer;
 }
 
@@ -94,7 +90,9 @@ svg {
 }
 
 .status {
-  margin: 0 12px 4px;
+  max-width: 220px;
+  margin: 0 8px 4px;
+  font-size: 12px;
   min-height: 20px;
   color: var(--text-secondary);
   overflow-wrap: anywhere;

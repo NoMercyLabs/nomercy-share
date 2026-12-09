@@ -145,7 +145,9 @@ To capture a page as *you* see it, signed in, use the browser extension for Edge
 
 With sharing set up, an extension capture is **uploaded at once**, without asking. Without sharing it is only saved on your PC.
 
-![The extension popup with three buttons: Full page, Visible area and Pick element.](images/extension-popup.png)
+![The extension popup: a row of three round icon buttons, like the bar. Their names show when you point at them.](images/extension-popup.png)
+
+The popup has three icon buttons. Point at one to see its name.
 
 - **Full page** captures the whole page, up to a height of 16,384 CSS pixels.
 - **Visible area** captures what is on screen.
@@ -153,7 +155,7 @@ With sharing set up, an extension capture is **uploaded at once**, without askin
 
 ![A page with one card highlighted by a teal outline and tint while Pick element is active.](images/extension-pick-element.png)
 
-During **Full page** and **Pick element**, the browser shows a "started debugging" bar for a moment. That is the browser telling you an extension is controlling the tab. Browser pages, extension stores and local files cannot be captured.
+During **Pick element**, and **Full page** on a page taller than the window, the browser shows a "started debugging" bar for a moment. That is the browser telling you an extension is controlling the tab. Browser pages, extension stores and local files cannot be captured.
 
 ## Hotkeys
 
