@@ -23,12 +23,15 @@ body {
   font: 14px/1.4 system-ui, 'Segoe UI', sans-serif;
 }
 
-/* The Settings surface fills the whole popup; the browser draws the popup's own edge. */
+/* The Settings surface fills the popup; its ring runs along the popup's own rounded edge. A popup cannot be see-through. */
 main {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 100vh;
   padding: 12px;
+  border: 1px solid var(--ring);
+  border-radius: 12px;
 }
 
 /* Settings brand row: mark at 20, name Sm SemiBold, line height Nm-Space-9. */
