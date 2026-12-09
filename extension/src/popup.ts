@@ -110,11 +110,6 @@ if (actions !== null) {
     const button = document.createElement('button');
 
     button.type = 'button';
-
-    button.className = mode === 'fullPage'
-      ? 'primary'
-      : '';
-
     button.setAttribute('aria-label', STRINGS[mode]);
     button.append(icon(mode), document.createTextNode(STRINGS[mode]));
 

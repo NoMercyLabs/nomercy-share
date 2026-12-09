@@ -25,6 +25,16 @@ public static class Brand
         File.WriteAllBytes(Path.Combine(folder, "icon-preview.png"), Png(Tile(256), 256, 256));
     }
 
+    /// <summary>The same icon in the sizes a browser extension names in its manifest.</summary>
+    public static void WriteExtensionIcons(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        foreach (int size in (int[])[16, 32, 48, 128])
+        {
+            File.WriteAllBytes(Path.Combine(folder, $"icon-{size}.png"), Png(Tile(size), size, size));
+        }
+    }
+
     private static NoMercyMark Mark(double size)
     {
         NoMercyMark mark = new() { Width = size, Height = size };

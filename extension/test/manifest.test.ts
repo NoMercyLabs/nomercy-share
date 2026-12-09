@@ -40,6 +40,22 @@ describe('manifest', () => {
     expect(field('permissions')).toEqual(['activeTab', 'scripting', 'nativeMessaging', 'debugger', 'clipboardWrite', 'contextMenus']);
   });
 
+  // Without icons the browser draws a grey letter in the toolbar.
+  it('shows the app icon in the toolbar and the extensions page', () => {
+    const sizes = ['16', '32', '48', '128'];
+    const icons = sizes.map((size) => [size, `icons/icon-${size}.png`]);
+
+    expect(field('icons')).toEqual(Object.fromEntries(icons));
+    expect(field('action')).toMatchObject({ default_icon: Object.fromEntries(icons) });
+
+    for (const [size, path] of icons) {
+      const png = readFileSync(here(`../${path}`));
+
+      expect(png.readUInt32BE(16)).toBe(Number(size));
+      expect(png.readUInt32BE(20)).toBe(Number(size));
+    }
+  });
+
   it('asks for no host access', () => {
     expect(field('host_permissions')).toBeUndefined();
     expect(field('optional_host_permissions')).toBeUndefined();

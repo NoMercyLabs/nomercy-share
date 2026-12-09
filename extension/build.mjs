@@ -1,6 +1,6 @@
 // Bundles the extension into dist/, which is what the browser loads unpacked.
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
 
 const out = 'dist';
 
@@ -19,3 +19,6 @@ await build({
 for (const file of ['manifest.json', 'popup.html', 'popup.css']) {
   copyFileSync(file, `${out}/${file}`);
 }
+
+// Made from the app icon by tools/NoMercy.Share.Screenshots with --extension-icons.
+cpSync('icons', `${out}/icons`, { recursive: true });

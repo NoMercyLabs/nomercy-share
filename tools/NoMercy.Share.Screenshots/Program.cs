@@ -35,6 +35,12 @@ public static class Program
             return 0;
         }
 
+        if (args is [_, "--extension-icons"])
+        {
+            Brand.WriteExtensionIcons(folder);
+            return 0;
+        }
+
         string settings = Path.Combine(Path.GetTempPath(), $"share-shots-{Guid.NewGuid():N}", "settings.json");
         BarPositionStore store = new(new SettingsFile(settings));
 
