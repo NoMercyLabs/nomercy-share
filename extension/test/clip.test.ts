@@ -1,6 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_FULL_PAGE_HEIGHT } from '../src/config';
-import { elementClip, fullPageClip, reachesBeyondViewport, type Clip } from '../src/clip';
+import {
+  elementClip,
+  fitsOnScreen,
+  fullPageClip,
+  reachesBeyondViewport,
+  type Clip,
+} from '../src/clip';
+
+// The debugger adds a bar above the page, which resizes it; a page that fits is captured without the debugger.
+describe('fitsOnScreen', () => {
+  it('is true for an app that scrolls inside its own panels', () => {
+    expect(fitsOnScreen({
+      scrollWidth: 2048,
+      scrollHeight: 1163,
+      clientWidth: 2048,
+      clientHeight: 1163,
+    })).toBe(true);
+  });
+
+  it('is false for a page taller or wider than the screen', () => {
+    expect(fitsOnScreen({
+      scrollWidth: 2048,
+      scrollHeight: 3000,
+      clientWidth: 2048,
+      clientHeight: 1163,
+    })).toBe(false);
+
+    expect(fitsOnScreen({
+      scrollWidth: 2100,
+      scrollHeight: 1163,
+      clientWidth: 2048,
+      clientHeight: 1163,
+    })).toBe(false);
+  });
+});
 
 // Going beyond the viewport resizes the page, and a web app can reload its content on that resize.
 describe('reachesBeyondViewport', () => {

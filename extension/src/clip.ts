@@ -22,6 +22,19 @@ export interface Scroll {
   y: number;
 }
 
+/** The sizes of document.documentElement, in CSS pixels. */
+export interface PageSize {
+  scrollWidth: number;
+  scrollHeight: number;
+  clientWidth: number;
+  clientHeight: number;
+}
+
+/** True when the whole page is on screen, like an app that scrolls inside its own panels. */
+export function fitsOnScreen(page: PageSize): boolean {
+  return page.scrollWidth <= page.clientWidth && page.scrollHeight <= page.clientHeight;
+}
+
 /** The visible part of the page, as Page.getLayoutMetrics gives it in cssLayoutViewport. */
 export interface LayoutViewport {
   pageX: number;

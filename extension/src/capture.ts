@@ -1,5 +1,13 @@
-import { elementClip, fullPageClip, reachesBeyondViewport, type Clip, type LayoutViewport } from './clip';
-import { DEBUGGER_PROTOCOL } from './config';
+import {
+  elementClip,
+  fitsOnScreen,
+  fullPageClip,
+  reachesBeyondViewport,
+  type Clip,
+  type LayoutViewport,
+  type PageSize,
+} from './clip';
+import { DEBUGGER_BAR_SETTLE_MS, DEBUGGER_PROTOCOL } from './config';
 import { dataUrlToBase64 } from './dataUrl';
 import { cancelPick, pickElement, type PickedElement } from './picker';
 import { STRINGS } from './strings';
@@ -23,6 +31,9 @@ export async function captureVisible(windowId: number): Promise<string> {
 /** Attaches the debugger for one job and always lets go of it, so the browser's debugging bar goes away. */
 async function withDebugger<T>(tabId: number, job: () => Promise<T>): Promise<T> {
   await chrome.debugger.attach({ tabId }, DEBUGGER_PROTOCOL);
+
+  // The bar makes the page shorter; measuring before that leaves a wrong strip at the bottom.
+  await new Promise((settled) => setTimeout(settled, DEBUGGER_BAR_SETTLE_MS));
 
   try {
     return await job();
@@ -58,8 +69,26 @@ async function screenshot(tabId: number, clip: Clip): Promise<string> {
   return result.data;
 }
 
+function measurePage() {
+  const root = document.documentElement;
+
+  return {
+    scrollWidth: root.scrollWidth,
+    scrollHeight: root.scrollHeight,
+    clientWidth: root.clientWidth,
+    clientHeight: root.clientHeight,
+  } as const satisfies PageSize;
+}
+
 /** The whole page, as base64 PNG, cut at the height cap. */
-export function captureFullPage(tabId: number): Promise<string> {
+export async function captureFullPage(tabId: number, windowId: number): Promise<string> {
+  const [measured] = await chrome.scripting.executeScript({ target: { tabId }, func: measurePage });
+
+  // The debugger's bar above the page resizes it, and a web app can reload on that.
+  if (measured?.result !== undefined && fitsOnScreen(measured.result)) {
+    return captureVisible(windowId);
+  }
+
   return withDebugger(tabId, async () => {
     const metrics = await layoutMetrics(tabId);
     const clip = fullPageClip(metrics?.cssContentSize ?? { width: 0, height: 0 });

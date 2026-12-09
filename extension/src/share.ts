@@ -77,7 +77,7 @@ export async function share(mode: ShareMode, tabId: number): Promise<ShareResult
     } else {
       pngBase64 = mode === 'visible'
         ? await captureVisible(tab.windowId)
-        : await captureFullPage(tabId);
+        : await captureFullPage(tabId, tab.windowId);
     }
 
     const outcome = await sendToApp(pngBase64, tab.url, mode);
