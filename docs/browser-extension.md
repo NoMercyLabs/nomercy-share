@@ -2,7 +2,7 @@
 
 The extension in `extension/` captures the open tab in Edge or Chrome and hands the picture to the NoMercy Share app, which shares it like any other capture. The link goes to the clipboard when the app has a share host set up. Without one the picture is saved on this PC and the popup names the file.
 
-![The extension popup: a row of three round icon buttons, like the bar. Their names show when you point at them.](images/extension-popup.png)
+![The extension popup with three buttons: Full page, Visible area and Pick element.](images/extension-popup.png)
 
 ## Install
 

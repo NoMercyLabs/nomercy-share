@@ -111,8 +111,7 @@ if (actions !== null) {
 
     button.type = 'button';
     button.setAttribute('aria-label', STRINGS[mode]);
-    button.title = STRINGS[mode];
-    button.append(icon(mode));
+    button.append(icon(mode), document.createTextNode(STRINGS[mode]));
 
     button.addEventListener('click', () => {
       void run(mode, buttons);

@@ -145,9 +145,7 @@ To capture a page as *you* see it, signed in, use the browser extension for Edge
 
 With sharing set up, an extension capture is **uploaded at once**, without asking. Without sharing it is only saved on your PC.
 
-![The extension popup: a row of three round icon buttons, like the bar. Their names show when you point at them.](images/extension-popup.png)
-
-The popup has three icon buttons. Point at one to see its name.
+![The extension popup with three buttons: Full page, Visible area and Pick element.](images/extension-popup.png)
 
 - **Full page** captures the whole page, up to a height of 16,384 CSS pixels.
 - **Visible area** captures what is on screen.
