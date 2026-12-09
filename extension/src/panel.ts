@@ -34,9 +34,10 @@ export function showPanel(content: PanelContent): Promise<ShareMode | null> {
     const style = document.createElement('style');
 
     // Values of the app: ShareLook.Dark.axaml, SettingsStyles.axaml (surface, brand row, rail).
+    // Concentric: corner 31 = pill radius 18 + padding 12 + ring 1.
     style.textContent = `
       .panel { box-sizing: border-box; width: 240px; padding: 12px; display: flex; flex-direction: column; gap: 12px;
-        background: #161616; border: 1px solid rgb(255 255 255 / 25%); border-radius: 24px;
+        background: #161616; border: 1px solid rgb(255 255 255 / 25%); border-radius: 31px;
         box-shadow: 0 4px 12px rgb(0 0 0 / 40%); color: #ededed; font: 14px/1.4 system-ui, 'Segoe UI', sans-serif; }
       .brand { display: flex; align-items: center; gap: 12px; padding: 0 12px; line-height: 36px; font-weight: 600; }
       .brand svg { width: 20px; height: 20px; fill: #7a7a7a; }
