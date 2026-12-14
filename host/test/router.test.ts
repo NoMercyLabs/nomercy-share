@@ -24,6 +24,8 @@ const bucket = fakeBucket({
   'keep/clip.webm': { bytes: PICTURE, contentType: 'video/webm' },
   'keep/clip.webm.json': sidecar('keep/clip.webm', 'never'),
   'keep/old.png': { bytes: PICTURE, contentType: 'image/png' },
+  'keep/the-panic-button.mp4': { bytes: PICTURE, contentType: 'video/mp4' },
+  'keep/the-panic-button.mp4.json': sidecar('keep/the-panic-button.mp4', 'never'),
 });
 
 const env = {
@@ -183,6 +185,16 @@ describe('expired, missing and hidden keys', () => {
     expect((await get('/exp-30d/a/b.png')).status).toBe(404);
     expect((await get('/exp-30d/')).status).toBe(404);
     expect((await get('/exp-30d%2Flive.png%00')).status).toBe(404);
+  });
+
+  it('serves a slug key with hyphens between words', async () => {
+    expect((await get('/keep/the-panic-button.mp4?raw=1')).status).toBe(200);
+  });
+
+  it('answers 404 for a slug with a leading, trailing or doubled hyphen', async () => {
+    expect((await get('/keep/-panic.mp4')).status).toBe(404);
+    expect((await get('/keep/panic-.mp4')).status).toBe(404);
+    expect((await get('/keep/the--panic.mp4')).status).toBe(404);
   });
 
   it('serves an object that has no sidecar', async () => {

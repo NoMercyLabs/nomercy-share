@@ -14,8 +14,9 @@ export interface RouterEnv {
   embedOrigins: string;
 }
 
-// A share key is the expiry folder, a random id and an optional extension, as the app writes it.
-const KEY_PATTERN = /^(?:exp-\d+d|keep)\/[A-Za-z0-9]+(?:\.[a-z0-9]{1,8})?$/;
+// A share key is the expiry folder, a name and an optional extension. The app writes a random id as the name;
+// a hand-placed share may use a slug, words joined by single hyphens.
+const KEY_PATTERN = /^(?:exp-\d+d|keep)\/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?:\.[a-z0-9]{1,8})?$/;
 const SIDECAR_SUFFIX = '.json';
 const HTML = 'text/html; charset=utf-8';
 
