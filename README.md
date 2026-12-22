@@ -66,6 +66,28 @@ After a recording, the box reads **Recording saved**, with **Copy link** and **D
 - **It keeps running.** After you have run it once, NoMercy Share starts hidden with Windows, so its hotkeys always work. The cross only hides the bar. To quit, open **Settings** and click **Quit NoMercy Share**. You can [turn off the start with Windows](docs/guide.md#open-hide-and-quit).
 - **It takes over the Snipping Tool key.** `Win+Shift+S` normally opens the Windows Snipping Tool. To give it back, open **Settings**, then **Hotkeys**, and click **Turn off** next to that hotkey.
 
+## Share a file from another program
+
+Another program can ask NoMercy Share to turn a file into a link. It needs no window and works while NoMercy Share is running.
+
+```
+nomercy-share.exe --share "C:\path\to\file.png"
+nomercy-share.exe --share "C:\path\to\file.mp4" --no-clipboard
+```
+
+It uploads with your current sharing settings and saved credential, adds the link to your recent links, and puts the link on the clipboard. Add `--no-clipboard` to leave the clipboard alone.
+
+It prints one line of JSON and ends. The exit code is 0 when the link was made and 1 when it was not:
+
+```
+{"ok":true,"link":"https://example.com/abc","path":"C:\\path\\to\\file.png","error":null}
+{"ok":false,"link":null,"path":"C:\\path\\to\\file.png","error":"The file does not exist."}
+```
+
+- Any file type uploads. Pictures and videos (png, jpg, gif, webp, mp4, webm) are sent with their type; other files are sent as plain files.
+- A video is uploaded as it is. The size limit applies while NoMercy Share records, not to a file you hand over.
+- The error says what went wrong in plain words, such as a missing file, no share host set up, or the message from the host when the upload fails. It never holds a password or key.
+
 ## Your privacy
 
 - What you capture in the app is uploaded only when you pick **Copy link**. The [browser extension](docs/browser-extension.md) is the exception: if sharing is set up, what you capture with it is uploaded at once.
