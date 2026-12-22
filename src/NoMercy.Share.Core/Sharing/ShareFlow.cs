@@ -6,13 +6,15 @@ namespace NoMercy.Share.Core.Sharing;
 
 /// <summary>A captured file goes to the share host, then the clipboard. A failed upload leaves it as it was.</summary>
 public sealed class ShareFlow(
-    Func<IShareUploader> currentUploader, IClipboard clipboard, Func<ExpirySettings> currentExpiry, ClipboardSettings clipboardSettings, RecentLinks? recent = null)
+    Func<IShareUploader> currentUploader,
+    IClipboard clipboard,
+    Func<ExpirySettings> currentExpiry,
+    ClipboardSettings clipboardSettings,
+    RecentLinks? recent = null
+)
 {
-    public ShareFlow(
-        IShareUploader uploader, IClipboard clipboard, ExpirySettings expiry, ClipboardSettings clipboardSettings, RecentLinks? recent = null)
-        : this(() => uploader, clipboard, () => expiry, clipboardSettings, recent)
-    {
-    }
+    public ShareFlow(IShareUploader uploader, IClipboard clipboard, ExpirySettings expiry, ClipboardSettings clipboardSettings, RecentLinks? recent = null)
+        : this(() => uploader, clipboard, () => expiry, clipboardSettings, recent) { }
 
     /// <summary>True when a share host is set up, so a capture can get a link.</summary>
     public bool CanShare => currentUploader().IsConfigured;
@@ -29,7 +31,8 @@ public sealed class ShareFlow(
         return link;
     }
 
-    private async Task<ShareLink> UploadAsync(CaptureResult capture, Expiry? perUpload, CancellationToken cancellationToken)
+    /// <summary>Uploads one file and lists the link. The clipboard is left alone.</summary>
+    public async Task<ShareLink> UploadAsync(CaptureResult capture, Expiry? perUpload = null, CancellationToken cancellationToken = default)
     {
         ShareLink link = await currentUploader().UploadAsync(capture.FilePath, currentExpiry().Resolve(perUpload), cancellationToken);
         recent?.Record(link, capture);

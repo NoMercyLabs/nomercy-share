@@ -9,6 +9,7 @@ namespace NoMercy.Share.Platform.Windows;
 public static partial class Win32ImageClipboard
 {
     private const uint Dib = 8;
+    private const uint UnicodeText = 13;
     private const uint Moveable = 0x0002;
     private const int HeaderBytes = 40;
     private const int OpenTries = 10;
@@ -29,6 +30,27 @@ public static partial class Win32ImageClipboard
         try
         {
             return EmptyClipboard() && Put(Dib, dib) && Put(RegisterClipboardFormat("PNG"), png);
+        }
+        finally
+        {
+            CloseClipboard();
+        }
+    }
+
+    /// <summary>Puts plain text on the clipboard, as CF_UNICODETEXT. The text stays after the owner window is gone.</summary>
+    /// <returns>False when another program held the clipboard or memory ran out.</returns>
+    public static bool SetText(nint owner, string text)
+    {
+        byte[] bytes = new byte[(text.Length + 1) * sizeof(char)];
+        System.Text.Encoding.Unicode.GetBytes(text, bytes);
+        if (owner == 0 || !Open(owner))
+        {
+            return false;
+        }
+
+        try
+        {
+            return EmptyClipboard() && Put(UnicodeText, bytes);
         }
         finally
         {

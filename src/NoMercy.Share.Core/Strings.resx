@@ -220,6 +220,11 @@
   <data name="native.error.png" xml:space="preserve"><value>The picture is not a PNG file.</value></data>
   <data name="native.error.upload" xml:space="preserve"><value>Upload failed: {0}</value></data>
   <data name="native.error.save" xml:space="preserve"><value>The picture could not be saved: {0}</value></data>
+  <data name="share.file.nopath" xml:space="preserve"><value>No file was given. Pass the path of the file after --share.</value></data>
+  <data name="share.file.missing" xml:space="preserve"><value>The file does not exist.</value></data>
+  <data name="share.file.unreadable" xml:space="preserve"><value>The file could not be read: {0}</value></data>
+  <data name="share.file.nohost" xml:space="preserve"><value>No share host is set up. Open NoMercy Share, then Settings, then Sharing.</value></data>
+  <data name="share.file.upload" xml:space="preserve"><value>Upload failed: {0}</value></data>
   <data name="native.error.empty" xml:space="preserve"><value>The extension sent no message.</value></data>
   <data name="native.error.truncated" xml:space="preserve"><value>The message from the extension ended too soon.</value></data>
   <data name="native.error.toobig" xml:space="preserve"><value>The message is bigger than {0} MB. Raise NativeHost.MaxMessageMegabytes in settings.json.</value></data>

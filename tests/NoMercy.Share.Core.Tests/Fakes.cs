@@ -187,8 +187,15 @@ internal sealed class FakeClipboard : IClipboard
 
     public List<string> Order { get; } = [];
 
+    public Exception? Throws { get; set; }
+
     public Task SetTextAsync(string text, CancellationToken cancellationToken = default)
     {
+        if (Throws is not null)
+        {
+            return Task.FromException(Throws);
+        }
+
         Texts.Add(text);
         Order.Add("text");
         return Task.CompletedTask;

@@ -190,6 +190,18 @@ public static class ShareDefaults
     /// <summary>The start argument for a start without the bar: the sign-in start uses it.</summary>
     public const string BackgroundArgument = "--background";
 
+    /// <summary>The start argument that shares one file with no window and prints the result as JSON; the file path follows it.</summary>
+    public const string ShareArgument = "--share";
+
+    /// <summary>With <see cref="ShareArgument"/>: leave the link off the clipboard.</summary>
+    public const string NoClipboardArgument = "--no-clipboard";
+
     /// <summary>The name the running copy is found by; a second start calls it instead of opening a second bar.</summary>
     public const string SingleInstanceName = "NoMercyShare";
+
+    /// <summary>When set, this name replaces <see cref="SingleInstanceName"/>, so a test never meets the copy that runs on the PC.</summary>
+    public const string SingleInstanceNameVariable = "NOMERCY_SHARE_INSTANCE";
+
+    /// <summary>The name this process finds the running copy by.</summary>
+    public static string InstanceName() => Environment.GetEnvironmentVariable(SingleInstanceNameVariable) is { Length: > 0 } name ? name : SingleInstanceName;
 }

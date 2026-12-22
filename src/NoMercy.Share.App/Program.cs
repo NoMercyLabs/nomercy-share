@@ -3,6 +3,7 @@ using Avalonia;
 using NoMercy.Share.Core;
 using NoMercy.Share.Core.NativeHost;
 using NoMercy.Share.Core.Settings;
+using NoMercy.Share.Core.ShareFile;
 using NoMercy.Share.Platform.Windows;
 using Velopack;
 
@@ -22,8 +23,11 @@ public static class Program
 
         // First after the platform check: it handles the installer's own starts, and installs a downloaded update before the app opens.
         // Installing closes every running copy, so a second start, or the browser starting its host, must leave the update alone.
-        VelopackApp.Build()
-            .SetAutoApplyOnStartup(NativeHostArguments.Origin(args) is null && !SingleInstance.IsRunning(ShareDefaults.SingleInstanceName))
+        VelopackApp
+            .Build()
+            .SetAutoApplyOnStartup(
+                NativeHostArguments.Origin(args) is null && ShareFileArguments.Parse(args) is null && !SingleInstance.IsRunning(ShareDefaults.InstanceName())
+            )
             .OnBeforeUninstallFastCallback(_ => Uninstall.RemoveWindowsEntries())
             .Run();
 
@@ -32,8 +36,14 @@ public static class Program
             return NativeHostMain.Run(origin);
         }
 
+        // Another program asked for a link: no window, and no single-copy lock, so it runs beside a running Share.
+        if (ShareFileArguments.Parse(args) is { } shareFile)
+        {
+            return ShareFileMain.Run(shareFile);
+        }
+
         // One copy per user: a second start shows the running copy's bar and ends.
-        using (SingleInstance instance = new(ShareDefaults.SingleInstanceName))
+        using (SingleInstance instance = new(ShareDefaults.InstanceName()))
         {
             if (!instance.IsFirst)
             {
